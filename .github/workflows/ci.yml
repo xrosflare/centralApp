@@ -86,7 +86,6 @@ jobs:
       DB_USER: central
       DB_PASSWORD: central
       DB_NAME: central_app
-      JWT_SECRET: segredo-descartavel-do-ci-usado-so-nos-testes-e2e
       SEED_DEV_USERS: true
       SIGNUP_ENABLED: ${{ matrix.signup }}
     steps:
@@ -122,11 +121,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Gera um JWT_SECRET descartável
-        run: |
-          secret="$(openssl rand -base64 48 | tr -d '\n')"
-          echo "::add-mask::$secret"
-          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Constrói as imagens (db, backend, frontend)
         run: docker compose build
       - name: Sobe tudo e espera os healthchecks
@@ -139,9 +133,19 @@ jobs:
           # O site e o fallback da SPA (rota do React Router) servem o index.html.
           curl --fail --silent --show-error http://localhost:8080/ | grep -q '<div id="root">'
           curl --fail --silent --show-error http://localhost:8080/admin/usuarios | grep -q '<div id="root">'
-          # Rota protegida sem token: 401.
+          # Rota protegida sem sessão: 401.
           status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/systems/mine)"
           test "$status" = 401
+          # POST do próprio site passa pela proteção contra CSRF (sair sem sessão: 204)...
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
+            --header 'Origin: http://localhost:8080' --header 'Sec-Fetch-Site: same-origin' \
+            http://localhost:8080/api/auth/logout)"
+          test "$status" = 204
+          # ...e o de página de outra origem é recusado: 403.
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
+            --header 'Origin: https://malicioso.exemplo.com' --header 'Sec-Fetch-Site: cross-site' \
+            http://localhost:8080/api/auth/logout)"
+          test "$status" = 403
       - name: Logs dos containers, se algo falhou
         if: failure()
         run: docker compose logs
