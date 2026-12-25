@@ -24,6 +24,7 @@ export function buildDataSourceOptions(env: DatabaseEnv): DataSourceOptions {
     ssl: env.DB_SSL ? { rejectUnauthorized: true } : false,
     uuidExtension: 'pgcrypto',
     entities: [User, System],
+    // Só as compiladas (dist/). Os testes e2e aplicam antes via `migration:run`.
     migrations: [join(import.meta.dirname, 'migrations', '*.js')],
     // Nunca sincronizar o schema automaticamente: alterações vão por migrations.
     synchronize: false,
