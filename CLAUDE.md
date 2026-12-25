@@ -129,6 +129,21 @@ sem implementação**.
   cada aplicação integrada precisa ter".
 - Sistemas do tipo link, que só abrem a URL, continuam funcionando como hoje.
 
+## Portas e nomes reservados
+
+A Central ocupa **sempre** estes recursos na máquina do autor. Nenhuma outra
+aplicação os usa, e eles não mudam:
+
+| Recurso | Reservado para a Central |
+| --- | --- |
+| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`) |
+| Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
+| Banco | `central_app`, usuário `central` |
+
+Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
+os nomes pela regra do [INTEGRACAO.md](INTEGRACAO.md#portas-e-nomes-de-cada-aplicação)
+e registre a aplicação na tabela de lá, no mesmo dia.
+
 ## Variáveis de ambiente
 
 Ao criar ou mudar uma variável, atualize **todos** estes lugares:

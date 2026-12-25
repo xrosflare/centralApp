@@ -93,9 +93,9 @@ Na administração de sistemas, além de nome, URL, descrição e ícone:
 | --- | --- | --- |
 | `client_id` | gerado pela Central | identifica a aplicação |
 | `client_secret` | gerado pela Central, mostrado uma vez | a aplicação prova quem é ao trocar o code |
-| URLs de retorno do login | `http://localhost:4000/api/auth/oidc/central/callback` | lista exata; a Central recusa qualquer outra |
-| URLs de retorno da saída | `http://localhost:4000/` | para onde o navegador volta depois de sair |
-| URL do aviso de saída | `http://localhost:4000/api/auth/backchannel-logout` | onde a Central avisa que a sessão acabou |
+| URLs de retorno do login | `http://localhost:8090/api/auth/oidc/central/callback` | lista exata; a Central recusa qualquer outra |
+| URLs de retorno da saída | `http://localhost:8090/` | para onde o navegador volta depois de sair |
+| URL do aviso de saída | `http://localhost:8090/api/auth/backchannel-logout` | onde a Central avisa que a sessão acabou |
 
 ### Variáveis de ambiente do backend
 
@@ -106,7 +106,7 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
 | `CENTRAL_ISSUER` | `http://localhost:8080` | Endereço público da Central (o `iss` dos tokens). Obrigatória. |
 | `CENTRAL_CLIENT_ID` | `agenda` | Gerado no cadastro do sistema na Central. Obrigatória. |
 | `CENTRAL_CLIENT_SECRET` | (segredo) | Gerado no cadastro e mostrado uma vez. Obrigatória; nunca vai para o git. |
-| `APP_URL` | `http://localhost:4000` | Endereço público da aplicação, usado para montar a URL de retorno. Obrigatória. |
+| `APP_URL` | `http://localhost:8090` | Endereço público da aplicação, usado para montar a URL de retorno. Obrigatória. |
 
 ### Backend
 
@@ -120,8 +120,9 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
   `@nestjs/authentication`, com store no banco), guardando o `sub` e o `sid` da
   Central. Nada de token no `localStorage`.
 - **Cookie com nome próprio** (`session.cookieName`, ex.: `__Host-agenda_sid`):
-  o padrão `__Host-sid` colide com o da Central e o das outras aplicações (veja
-  [Rodando tudo na mesma máquina](#rodando-tudo-na-mesma-máquina)).
+  com o padrão `__Host-sid`, as aplicações sobrescreveriam o cookie umas das
+  outras (veja [Rodando tudo na mesma máquina](#rodando-tudo-na-mesma-máquina)
+  e os [nomes reservados](#nomes)).
 - **Usuário identificado pelo `sub`** (o id do usuário na Central), não pelo
   e-mail, que pode mudar. Os dados da aplicação ficam ligados ao `sub`.
 - **`POST /api/auth/backchannel-logout`**: rota pública, mas que só aceita um
@@ -158,10 +159,60 @@ No `TESTES.md` da aplicação, além dos testes das próprias funcionalidades:
 - sem sessão, ou com a sessão encerrada, a API responde 401 e o frontend manda
   para a Central.
 
+## Portas e nomes de cada aplicação
+
+Esta seção já vale para toda aplicação do autor que roda nesta máquina,
+integrada ou só link. Cada aplicação tem uma **faixa** de portas, de 10 em 10,
+e nomes com o próprio prefixo. A Central é a faixa 0 e **nunca muda**: outras
+aplicações e este contrato contam com os endereços dela.
+
+### Portas
+
+| Faixa | Aplicação | Site (nginx) | API | PostgreSQL | Vite (dev) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Central | 8080 | 3000 | 5432 | 5173 |
+
+**Próxima faixa livre: 1** (site 8090, API 3010, PostgreSQL 5442, Vite 5183).
+
+A faixa N usa: site `8080 + 10N`, API `3000 + 10N`, PostgreSQL `5432 + 10N`
+e Vite `5173 + 10N`. O passo de 10 evita que uma aplicação caia na porta da
+vizinha quando uma ferramenta pula para a porta seguinte (o Vite tenta a porta
++1 se a dele estiver ocupada). Por isso, todo `vite.config.ts` usa
+`strictPort: true`: com a porta ocupada, o Vite para com erro em vez de pular.
+
+As portas **dentro** dos containers (3000 da API, 80 do nginx, 5432 do
+PostgreSQL) podem se repetir entre aplicações, porque cada container tem a
+própria rede. Só as portas publicadas no computador precisam ser únicas.
+
+### Nomes
+
+`<app>` é o nome curto da aplicação, em minúsculas e sem espaços (ex.: `agenda`).
+
+| O quê | Central (reservado) | Outra aplicação |
+| --- | --- | --- |
+| Projeto do Docker Compose (`name:` no `docker-compose.yml`) | `centralapp` | `<app>` |
+| Containers | `central-app-db`, `central-app-backend`, `central-app-frontend` | `<app>-db`, `<app>-backend`, `<app>-frontend` |
+| Imagens | `centralapp-db`, `centralapp-backend`, `centralapp-frontend` | `<app>-db`, `<app>-backend`, `<app>-frontend` |
+| Volume do banco | `centralapp_pgdata` | `<app>_pgdata` |
+| Rede do Docker | `centralapp_default` | `<app>_default` |
+| Banco e usuário do PostgreSQL | `central_app` / `central` | `<app>` / `<app>` |
+| Chaves no `localStorage` | `central.token`, `central.theme` | prefixo `<app>.` |
+| Cookie de sessão (planejado) | `__Host-central_sid` | `__Host-<app>_sid` |
+
+### Ao criar uma aplicação
+
+1. Pegue a próxima faixa livre e confira se as portas estão mesmo livres na
+   máquina (no Windows: `netstat -ano | findstr :8090`).
+2. Use as portas e os nomes acima no `docker-compose.yml` (com `name: <app>`
+   fixo), nos `.env.example` e no `vite.config.ts`.
+3. Registre a aplicação na tabela de portas e atualize a "próxima faixa livre",
+   num PR na Central, no dia em que a aplicação nascer. Esta tabela é a fonte da
+   verdade: aplicação fora dela não existe para quem escolhe a próxima porta.
+
 ## Rodando tudo na mesma máquina
 
-- **Uma porta por aplicação:** a Central em `http://localhost:8080` e as
-  aplicações em outras portas (4000, 4100...).
+- **Uma faixa de portas por aplicação**, conforme
+  [Portas e nomes de cada aplicação](#portas-e-nomes-de-cada-aplicação).
 - **Cookies não separam por porta.** No `localhost`, um cookie vale para todas
   as portas: por isso cada aplicação dá um nome próprio ao cookie de sessão. O
   cookie temporário do login (`__Host-oidc_tx`) também é comum a todas, e dois
@@ -183,8 +234,8 @@ Ordem sugerida. Cada passo vem com testes, como pede o [TESTES.md](TESTES.md):
 1. **Sessão revogável.** Hoje o login devolve um JWT de 8 horas guardado no
    `localStorage`, e "Sair" só apaga o token no navegador: o token continua
    valendo até expirar. A troca é por uma sessão no servidor, em cookie
-   `HttpOnly` (sessões do `@nestjs/authentication`, com store no PostgreSQL), e
-   uma rota de saída que encerra a sessão. O cookie também é necessário porque
+   `HttpOnly` chamado `__Host-central_sid` (sessões do `@nestjs/authentication`,
+   com store no PostgreSQL), e uma rota de saída que encerra a sessão. O cookie também é necessário porque
    o `/authorize` é uma navegação do navegador, que não leva o token do
    `localStorage`.
 2. **Chaves de assinatura assimétricas** (ES256 ou RS256), publicadas num JWKS

@@ -71,8 +71,10 @@ do produto: é o que ficou para trás, anotado para não se perder.
   *Origem:* conversa sobre CI/CD (2026-12-25).
 - [ ] **Projetos novos seguirem o contrato e este modelo.** Acrescentar ao
   `CLAUDE.md` global do autor (fora do repositório) uma linha apontando para o
-  `INTEGRACAO.md` e o `PENDENCIAS.md` no modelo de projeto novo.
-  *Origem:* contrato de integração (2026-12-25).
+  `INTEGRACAO.md` (contrato e tabela de portas e nomes) e o `PENDENCIAS.md` no
+  modelo de projeto novo. Sem isso, o Claude de outro repositório não sabe que
+  precisa consultar a tabela antes de escolher portas.
+  *Origem:* contrato de integração (2026-12-25); reserva de portas (2026-12-25).
 
 ## Verificar
 
