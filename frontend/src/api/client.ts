@@ -11,7 +11,6 @@ import type {
 } from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
-const TOKEN_KEY = 'central.token'
 
 export class ApiError extends Error {
   readonly status: number
@@ -23,34 +22,61 @@ export class ApiError extends Error {
   }
 }
 
-export const tokenStorage = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
-}
-
 let unauthorizedHandler: (() => void) | null = null
 
-/** Chamado quando a API recusa o token salvo (expirado, usuário desativado...). */
+/**
+ * Chamado a cada 401 da API: sem sessão, ou a sessão acabou (saiu em outra
+ * aba, ficou parada demais, usuário desativado...). Quem registra decide se
+ * havia uma sessão a encerrar.
+ */
 export function onUnauthorized(handler: (() => void) | null) {
   unauthorizedHandler = handler
+}
+
+/** Requisições em andamento, para mostrar que a Central está trabalhando. */
+let inFlight = 0
+const activityListeners = new Set<() => void>()
+
+function changeInFlight(delta: number) {
+  inFlight += delta
+  for (const listener of activityListeners) listener()
+}
+
+export const apiActivity = {
+  subscribe(listener: () => void) {
+    activityListeners.add(listener)
+    return () => {
+      activityListeners.delete(listener)
+    }
+  },
+  pending: () => inFlight,
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   json?: unknown
 }
 
-async function request<T>(path: string, { json, headers, ...init }: RequestOptions = {}): Promise<T> {
-  const token = tokenStorage.get()
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  changeInFlight(1)
+  try {
+    return await send<T>(path, options)
+  } finally {
+    changeInFlight(-1)
+  }
+}
+
+async function send<T>(path: string, { json, headers, ...init }: RequestOptions): Promise<T> {
   const finalHeaders = new Headers(headers)
   finalHeaders.set('Accept', 'application/json')
-  if (token) finalHeaders.set('Authorization', `Bearer ${token}`)
   if (json !== undefined) finalHeaders.set('Content-Type', 'application/json')
 
   let response: Response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       ...init,
+      // A sessão vai no cookie HttpOnly, que o JavaScript não lê: o navegador
+      // o manda sozinho, também para uma API em outra origem (VITE_API_URL).
+      credentials: 'include',
       headers: finalHeaders,
       body: json === undefined ? undefined : JSON.stringify(json),
     })
@@ -62,7 +88,7 @@ async function request<T>(path: string, { json, headers, ...init }: RequestOptio
 
   const data: unknown = await response.json().catch(() => null)
   if (!response.ok) {
-    if (response.status === 401 && token) unauthorizedHandler?.()
+    if (response.status === 401) unauthorizedHandler?.()
     throw new ApiError(response.status, errorMessage(response.status, data))
   }
   return data as T
@@ -92,9 +118,11 @@ export const authApi = {
       throw error
     }
   },
-  /** Cria uma conta de usuário comum e já devolve o token (só com o cadastro aberto). */
+  /** Cria uma conta de usuário comum e já abre a sessão (só com o cadastro aberto). */
   signup: (data: SignupData) =>
     request<LoginResponse>('/auth/signup', { method: 'POST', json: data }),
+  /** Encerra a sessão no servidor: o cookie deixa de valer na hora. */
+  logout: () => request<void>('/auth/logout', { method: 'POST' }),
   options: () => request<AuthOptions>('/auth/options'),
   me: () => request<User>('/auth/me'),
 }

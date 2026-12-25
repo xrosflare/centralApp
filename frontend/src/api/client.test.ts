@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, authApi, onUnauthorized, systemsApi, tokenStorage, usersApi } from './client'
+import { ApiError, apiActivity, authApi, onUnauthorized, systemsApi, usersApi } from './client'
 
 /** Troca o fetch global por uma resposta fixa e devolve o espião. */
 function mockFetch(status: number, body?: unknown) {
@@ -25,8 +25,7 @@ async function rejection(promise: Promise<unknown>): Promise<ApiError> {
 afterEach(() => onUnauthorized(null))
 
 describe('requisições', () => {
-  it('envia o token salvo e o corpo em JSON', async () => {
-    tokenStorage.set('token-de-teste')
+  it('manda o cookie da sessão e o corpo em JSON, sem header Authorization', async () => {
     const fetchMock = mockFetch(201, { id: '1' })
     const input = { name: 'Agenda', url: 'https://agenda.exemplo.com', description: null, iconUrl: null, isActive: true }
 
@@ -36,7 +35,8 @@ describe('requisições', () => {
     const headers = new Headers(init?.headers)
     expect(url).toBe('/api/systems')
     expect(init?.method).toBe('POST')
-    expect(headers.get('Authorization')).toBe('Bearer token-de-teste')
+    expect(init?.credentials).toBe('include')
+    expect(headers.has('Authorization')).toBe(false)
     expect(headers.get('Content-Type')).toBe('application/json')
     expect(JSON.parse(String(init?.body))).toEqual(input)
   })
@@ -48,12 +48,41 @@ describe('requisições', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/users/a%2Fb%3Fc')
   })
 
-  it('sem token salvo, não manda Authorization', async () => {
-    const fetchMock = mockFetch(200, { signupEnabled: false })
+  it('sair é um POST em /auth/logout', async () => {
+    const fetchMock = mockFetch(204)
 
-    await authApi.options()
+    await expect(authApi.logout()).resolves.toBeUndefined()
 
-    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).has('Authorization')).toBe(false)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/auth/logout')
+    expect(init?.method).toBe('POST')
+    expect(init?.credentials).toBe('include')
+  })
+})
+
+describe('atividade da API', () => {
+  it('conta a chamada enquanto ela não termina e avisa quem escuta', async () => {
+    let answer!: (response: Response) => void
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => new Promise((resolve) => (answer = resolve))))
+    const listener = vi.fn()
+    const unsubscribe = apiActivity.subscribe(listener)
+
+    const call = systemsApi.mine()
+    expect(apiActivity.pending()).toBe(1)
+
+    answer(new Response('[]', { status: 200 }))
+    await call
+    expect(apiActivity.pending()).toBe(0)
+    expect(listener).toHaveBeenCalledTimes(2)
+    unsubscribe()
+  })
+
+  it('para de contar também quando a chamada falha', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')))
+
+    await rejection(systemsApi.mine())
+
+    expect(apiActivity.pending()).toBe(0)
   })
 })
 
@@ -83,8 +112,7 @@ describe('mensagens de erro', () => {
     expect(error.message).toBe('Usuário ou senha inválidos.')
   })
 
-  it('token recusado encerra a sessão', async () => {
-    tokenStorage.set('token-vencido')
+  it('401 avisa que a sessão acabou', async () => {
     const handler = vi.fn()
     onUnauthorized(handler)
     mockFetch(401, { message: 'Unauthorized' })
