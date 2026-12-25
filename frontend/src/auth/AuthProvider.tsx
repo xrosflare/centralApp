@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ApiError, authApi, onUnauthorized, tokenStorage } from '../api/client'
+import type { LoginResponse, SignupData } from '../api/types'
 import { AuthContext, type AuthState } from './context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -37,12 +38,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = useCallback(async (loginValue: string, password: string) => {
-    const { accessToken, user } = await authApi.login(loginValue, password)
+  const startSession = useCallback(({ accessToken, user }: LoginResponse) => {
     tokenStorage.set(accessToken)
     setState({ status: 'authenticated', user })
   }, [])
 
-  const value = useMemo(() => ({ state, login, logout }), [state, login, logout])
+  const login = useCallback(
+    async (loginValue: string, password: string) => startSession(await authApi.login(loginValue, password)),
+    [startSession],
+  )
+
+  const signup = useCallback(
+    async (data: SignupData) => startSession(await authApi.signup(data)),
+    [startSession],
+  )
+
+  const value = useMemo(() => ({ state, login, signup, logout }), [state, login, signup, logout])
   return <AuthContext value={value}>{children}</AuthContext>
 }

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { User } from '../api/types'
+import type { SignupData, User } from '../api/types'
 
 export type AuthState =
   | { status: 'loading' }
@@ -9,6 +9,7 @@ export type AuthState =
 export interface AuthContextValue {
   state: AuthState
   login: (login: string, password: string) => Promise<void>
+  signup: (data: SignupData) => Promise<void>
   logout: () => void
 }
 

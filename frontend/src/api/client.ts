@@ -1,4 +1,4 @@
-import type { LoginResponse, System, User } from './types'
+import type { AuthOptions, LoginResponse, SignupData, System, User } from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 const TOKEN_KEY = 'central.token'
@@ -59,9 +59,10 @@ async function request<T>(path: string, { json, headers, ...init }: RequestOptio
 }
 
 function errorMessage(status: number, data: unknown): string {
-  if (status === 429) return 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.'
+  if (status === 429) return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.'
   const message = (data as { message?: unknown } | null)?.message
-  if (Array.isArray(message)) return message.join('\n')
+  // Erros de validação vêm como "campo: mensagem"; as mensagens já dizem qual é o campo.
+  if (Array.isArray(message)) return message.map((item) => String(item).replace(/^[\w.]+: /, '')).join('\n')
   if (typeof message === 'string' && status !== 401) return message
   if (status === 401) return 'Sua sessão terminou. Entre novamente.'
   return 'O servidor não conseguiu atender o pedido. Tente de novo em instantes.'
@@ -81,6 +82,10 @@ export const authApi = {
       throw error
     }
   },
+  /** Cria uma conta de usuário comum e já devolve o token (só com o cadastro aberto). */
+  signup: (data: SignupData) =>
+    request<LoginResponse>('/auth/signup', { method: 'POST', json: data }),
+  options: () => request<AuthOptions>('/auth/options'),
   me: () => request<User>('/auth/me'),
 }
 

@@ -22,6 +22,18 @@ export interface System {
   updatedAt: string
 }
 
+export interface SignupData {
+  name: string
+  username: string
+  email: string
+  password: string
+}
+
+/** O que a tela de login precisa saber antes de o usuário entrar. */
+export interface AuthOptions {
+  signupEnabled: boolean
+}
+
 export interface LoginResponse {
   accessToken: string
   tokenType: 'Bearer'

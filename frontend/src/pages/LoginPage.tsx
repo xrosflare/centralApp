@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/context'
+import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
 import styles from '../components/AuthForm.module.css'
@@ -9,6 +10,7 @@ import styles from '../components/AuthForm.module.css'
 export function LoginPage() {
   const { state, login } = useAuth()
   const location = useLocation()
+  const options = useAuthOptions()
   const [loginValue, setLoginValue] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -70,6 +72,16 @@ export function LoginPage() {
       <button type="submit" className={styles.submit} disabled={pending}>
         {pending ? 'Entrando…' : 'Entrar'}
       </button>
+
+      {options?.signupEnabled && (
+        <div className={styles.switchAccount}>
+          <p>Ainda não tem uma conta?</p>
+          {/* Leva junto a página que pediu o login, para voltar a ela depois do cadastro. */}
+          <Link to="/criar-conta" state={location.state} className={styles.secondary}>
+            Criar conta
+          </Link>
+        </div>
+      )}
     </form>
   )
 }
