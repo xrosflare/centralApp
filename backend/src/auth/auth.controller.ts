@@ -11,13 +11,13 @@ import { AuthService, type LoginResponse } from './auth.service.js';
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  /** Login com e-mail e senha. Limitado a 5 tentativas por minuto por IP. */
+  /** Login com usuário ou e-mail e senha. Limitado a 5 tentativas por minuto por IP. */
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
   login(@Body({ schema: loginSchema }) body: LoginDto): Promise<LoginResponse> {
-    return this.auth.login(body.email, body.password);
+    return this.auth.login(body.login, body.password);
   }
 
   /** Dados do usuário autenticado. */

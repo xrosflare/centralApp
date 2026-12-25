@@ -3,7 +3,7 @@ import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { toUserResponse, type UserResponse } from '../users/user.response.js';
 import { UsersService } from '../users/users.service.js';
 
-export const INVALID_CREDENTIALS = 'E-mail ou senha inválidos';
+export const INVALID_CREDENTIALS = 'Usuário ou senha inválidos';
 
 export interface LoginResponse {
   accessToken: string;
@@ -21,17 +21,17 @@ export class AuthService {
     private readonly tokens: TokenService,
   ) {}
 
-  async login(email: string, password: string): Promise<LoginResponse> {
-    const found = await this.users.findCredentialsByEmail(email);
+  async login(login: string, password: string): Promise<LoginResponse> {
+    const found = await this.users.findCredentialsByLogin(login);
 
-    // Sempre verifica um hash (um hash "fictício" quando o e-mail não existe),
-    // para que o tempo de resposta não revele quais e-mails estão cadastrados.
+    // Sempre verifica um hash (um hash "fictício" quando o login não existe),
+    // para que o tempo de resposta não revele quais logins estão cadastrados.
     const valid = await this.passwordHasher.verify(
       password,
       found?.passwordHash,
     );
 
-    // E-mail inexistente, senha errada e usuário inativo recebem a mesma resposta.
+    // Login inexistente, senha errada e usuário inativo recebem a mesma resposta.
     if (!valid || !found || !found.user.isActive) {
       throw new UnauthorizedException(INVALID_CREDENTIALS);
     }

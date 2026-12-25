@@ -9,6 +9,7 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import {
   isPgError,
+  pgConstraint,
   PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
 } from '../database/pg-errors.js';
@@ -39,12 +40,18 @@ export class UsersService {
     return this.users.findOneBy({ id, isActive: true });
   }
 
-  /** Usuário e hash da senha. O hash só sai daqui para a verificação do login. */
-  async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
+  /**
+   * Usuário e hash da senha pelo nome de usuário ou e-mail (o nome de usuário
+   * não aceita "@", então os dois nunca se confundem). O hash só sai daqui
+   * para a verificação do login.
+   */
+  async findCredentialsByLogin(login: string): Promise<UserCredentials | null> {
     const found = await this.users
       .createQueryBuilder('user')
       .addSelect('user.passwordHash')
-      .where('user.email = :email', { email: email.trim().toLowerCase() })
+      .where('user.email = :login OR user.username = :login', {
+        login: login.trim().toLowerCase(),
+      })
       .getOne();
     if (!found) return null;
     const { passwordHash, ...user } = found;
@@ -91,6 +98,7 @@ export class UsersService {
         const user = await tx.save(
           tx.create(User, {
             name: dto.name,
+            username: dto.username ?? null,
             email: dto.email,
             passwordHash,
             role: dto.role ?? 'user',
@@ -189,7 +197,11 @@ export class UsersService {
       return await write(this.dataSource.manager);
     } catch (error) {
       if (isPgError(error, PG_UNIQUE_VIOLATION)) {
-        throw new ConflictException('Já existe um usuário com esse e-mail');
+        throw new ConflictException(
+          pgConstraint(error) === 'uq_users_username'
+            ? 'Já existe um usuário com esse nome de usuário'
+            : 'Já existe um usuário com esse e-mail',
+        );
       }
       if (isPgError(error, PG_FOREIGN_KEY_VIOLATION)) {
         throw new BadRequestException(

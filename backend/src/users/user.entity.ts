@@ -21,6 +21,11 @@ export class User {
   @Column({ type: 'varchar', length: 120 })
   name: string;
 
+  /** Nome de usuário para login (opcional, único, sempre em minúsculas). */
+  @Index('uq_users_username', { unique: true })
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  username: string | null;
+
   /** Sempre gravado em minúsculas (normalizado na validação). */
   @Index('uq_users_email', { unique: true })
   @Column({ type: 'varchar', length: 255 })

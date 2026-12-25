@@ -12,8 +12,8 @@ POST {{api}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@central.local",
-  "password": "sua-senha-do-.env"
+  "login": "admin",
+  "password": "admin"
 }
 
 @token = {{login.response.body.accessToken}}
@@ -70,6 +70,7 @@ Content-Type: application/json
 
 {
   "name": "Maria Oliveira",
+  "username": "maria",
   "email": "maria@example.com",
   "password": "senhaForte123",
   "role": "user",

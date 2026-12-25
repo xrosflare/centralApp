@@ -8,6 +8,18 @@ export const emailSchema = z
   .max(255)
   .pipe(z.email());
 
+/** Nome de usuário para login: sem "@", para nunca ser confundido com um e-mail. */
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, 'O nome de usuário deve ter pelo menos 3 caracteres')
+  .max(50)
+  .regex(
+    /^[a-z0-9._-]+$/,
+    'Use apenas letras, números, ponto, hífen ou sublinhado no nome de usuário',
+  );
+
 /** Regras de senha aplicadas no cadastro/alteração (não no login). */
 export const passwordSchema = z
   .string()
@@ -20,6 +32,7 @@ export const systemIdsSchema = z.array(z.uuid()).max(500);
 
 export const createUserSchema = z.object({
   name: z.string().trim().min(2).max(120),
+  username: usernameSchema.optional(),
   email: emailSchema,
   password: passwordSchema,
   role: z.enum(USER_ROLES).optional(),
@@ -31,6 +44,8 @@ export type CreateUserDto = z.infer<typeof createUserSchema>;
 export const updateUserSchema = z
   .object({
     name: z.string().trim().min(2).max(120),
+    /** `null` remove o nome de usuário (o login passa a ser só pelo e-mail). */
+    username: usernameSchema.nullable(),
     email: emailSchema,
     password: passwordSchema,
     role: z.enum(USER_ROLES),

@@ -16,7 +16,7 @@ const ana = anaData as User;
 
 function setup(found: UserCredentials | null, passwordMatches: boolean) {
   const users = {
-    findCredentialsByEmail: vi.fn().mockResolvedValue(found),
+    findCredentialsByLogin: vi.fn().mockResolvedValue(found),
     updatePasswordHash: vi.fn().mockResolvedValue(undefined),
   };
   const passwordHasher = {
@@ -38,7 +38,7 @@ function setup(found: UserCredentials | null, passwordMatches: boolean) {
 }
 
 describe('AuthService.login', () => {
-  it('verifica um hash mesmo quando o e-mail não existe (sem vazar quais e-mails existem)', async () => {
+  it('verifica um hash mesmo quando o login não existe (sem vazar quais logins existem)', async () => {
     const { service, passwordHasher, tokens } = setup(null, false);
 
     await expect(
