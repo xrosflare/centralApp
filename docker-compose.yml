@@ -4,6 +4,14 @@
 #   Só o banco (dev):  docker compose up -d db
 #
 # As variáveis vêm do arquivo .env na raiz (copie de .env.example).
+#
+# Portas e nomes daqui são RESERVADOS para a Central (8080, 3000, 5432; projeto
+# centralapp, containers central-app-*, volume centralapp_pgdata). Outras
+# aplicações usam a própria faixa: INTEGRACAO.md, "Portas e nomes de cada
+# aplicação".
+
+# Fixo para não depender do nome da pasta: com outro nome, volume e rede mudariam.
+name: centralapp
 
 services:
   db:

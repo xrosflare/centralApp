@@ -5,7 +5,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // 5173 é reservada para a Central (INTEGRACAO.md, "Portas e nomes"). Com a
+    // porta ocupada, o Vite para com erro em vez de pular para a de outra aplicação.
     port: 5173,
+    strictPort: true,
     // Em desenvolvimento, /api é encaminhado para o backend NestJS.
     proxy: {
       '/api': {
