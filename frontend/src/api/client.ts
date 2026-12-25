@@ -68,15 +68,15 @@ function errorMessage(status: number, data: unknown): string {
 }
 
 export const authApi = {
-  login: async (email: string, password: string) => {
+  login: async (login: string, password: string) => {
     try {
       return await request<LoginResponse>('/auth/login', {
         method: 'POST',
-        json: { email, password },
+        json: { login, password },
       })
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        throw new ApiError(401, 'E-mail ou senha inválidos.')
+        throw new ApiError(401, 'Usuário ou senha inválidos.')
       }
       throw error
     }

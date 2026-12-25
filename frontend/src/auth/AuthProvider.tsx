@@ -37,8 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { accessToken, user } = await authApi.login(email, password)
+  const login = useCallback(async (loginValue: string, password: string) => {
+    const { accessToken, user } = await authApi.login(loginValue, password)
     tokenStorage.set(accessToken)
     setState({ status: 'authenticated', user })
   }, [])

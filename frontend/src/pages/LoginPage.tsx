@@ -17,7 +17,7 @@ function safeRedirect(value: unknown): string {
 export function LoginPage() {
   const { state, login } = useAuth()
   const location = useLocation()
-  const [email, setEmail] = useState('')
+  const [loginValue, setLoginValue] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -33,7 +33,7 @@ export function LoginPage() {
     setError(null)
     setPending(true)
     try {
-      await login(email, password)
+      await login(loginValue, password)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível entrar. Tente de novo.')
       setPending(false)
@@ -56,7 +56,7 @@ export function LoginPage() {
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={styles.heading}>
             <h2 className={styles.title}>Entrar</h2>
-            <p className={styles.subtitle}>Use o e-mail e a senha cadastrados na Central.</p>
+            <p className={styles.subtitle}>Use seu usuário ou e-mail e a senha cadastrados na Central.</p>
           </div>
 
           {error && (
@@ -66,16 +66,18 @@ export function LoginPage() {
           )}
 
           <div className={styles.field}>
-            <label htmlFor="email">E-mail</label>
+            <label htmlFor="login">Usuário ou e-mail</label>
             <input
-              id="email"
+              id="login"
               className={styles.input}
-              type="email"
+              type="text"
               autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               autoFocus
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              value={loginValue}
+              onChange={(event) => setLoginValue(event.target.value)}
             />
           </div>
 
