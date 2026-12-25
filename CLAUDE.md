@@ -22,10 +22,19 @@ npm run db:up                 # só o PostgreSQL, para desenvolvimento local
 npm run dev:backend           # API em http://localhost:3000/api
 npm run dev:frontend          # site em http://localhost:5173 (proxy de /api)
 npm run docker:up             # tudo em containers -> http://localhost:8080
-npm test                      # testes unitários do backend
+npm test                      # testes unitários do backend e do frontend
 npm run test:e2e              # e2e do backend (precisa do banco rodando)
 npm run lint && npm run build # antes de considerar uma tarefa pronta
 ```
+
+## Testes
+
+Toda funcionalidade nova ou correção vem com testes no backend e no frontend,
+conforme o que mudou: sem teste, a tarefa não está pronta. As regras completas
+(ferramentas, o que testar em cada tipo de mudança, checklist antes do PR)
+estão em [TESTES.md](TESTES.md), importado aqui:
+
+@TESTES.md
 
 ## Regras do backend
 
@@ -96,6 +105,8 @@ Arquivos `.env` nunca são commitados nem lidos para dentro de imagens Docker.
 
 ## Commits e pull requests
 
+- Branches: `main` é produção e `develop` junta o que está pronto. Crie
+  `feat/*` ou `fix/*` a partir de `develop` e abra PR para `develop`.
 - Commits pequenos, um por etapa lógica, no formato Conventional Commits com
   descrição em português: `feat(backend): ...`, `fix(frontend): ...`,
   `docs: ...`, `build: ...`, `test: ...`, `chore: ...`.

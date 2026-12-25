@@ -179,7 +179,13 @@ A API aplica as migrations pendentes ao iniciar. Também existem
 ## Testes
 
 ```bash
-npm test          # testes unitários do backend
-npm run test:e2e  # fluxo de login de ponta a ponta (precisa do banco rodando)
+npm test               # unitários do backend e do frontend
+npm run test:backend   # só o backend
+npm run test:frontend  # só o frontend
+npm run test:e2e       # fluxo de login de ponta a ponta (precisa do banco rodando)
 npm run lint
 ```
+
+Os dois projetos usam Vitest. O frontend testa no jsdom com a Testing Library.
+Toda funcionalidade nova ou correção vem com testes: as regras estão em
+[TESTES.md](TESTES.md).
