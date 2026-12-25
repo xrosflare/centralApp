@@ -5,9 +5,11 @@ import { useAuth } from '../auth/context'
 import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
-import styles from '../components/AuthForm.module.css'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
+import styles from '../components/Form.module.css'
 
 export function LoginPage() {
+  useDocumentTitle('Entrar')
   const { state, login } = useAuth()
   const location = useLocation()
   const options = useAuthOptions()

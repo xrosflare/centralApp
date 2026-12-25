@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import styles from './AuthForm.module.css'
+import styles from './Form.module.css'
 
 interface PasswordFieldProps {
   id: string
@@ -9,10 +9,21 @@ interface PasswordFieldProps {
   autoComplete: 'current-password' | 'new-password'
   minLength?: number
   hint?: string
+  /** Desligue para "deixe em branco para manter a senha atual". */
+  required?: boolean
 }
 
-/** Campo de senha com o botão "Mostrar", usado no login e no cadastro. */
-export function PasswordField({ id, label, value, onChange, autoComplete, minLength, hint }: PasswordFieldProps) {
+/** Campo de senha com o botão "Mostrar" (login, cadastro e administração). */
+export function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  minLength,
+  hint,
+  required = true,
+}: PasswordFieldProps) {
   const [visible, setVisible] = useState(false)
   const hintId = hint ? `${id}-hint` : undefined
 
@@ -25,7 +36,7 @@ export function PasswordField({ id, label, value, onChange, autoComplete, minLen
           className={styles.input}
           type={visible ? 'text' : 'password'}
           autoComplete={autoComplete}
-          required
+          required={required}
           minLength={minLength}
           maxLength={128}
           aria-describedby={hintId}

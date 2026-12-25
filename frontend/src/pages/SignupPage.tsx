@@ -6,11 +6,13 @@ import { useAuth } from '../auth/context'
 import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
-import styles from '../components/AuthForm.module.css'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
+import styles from '../components/Form.module.css'
 
 const EMPTY: SignupData = { name: '', username: '', email: '', password: '' }
 
 export function SignupPage() {
+  useDocumentTitle('Criar conta')
   const { state, signup } = useAuth()
   const location = useLocation()
   const options = useAuthOptions()

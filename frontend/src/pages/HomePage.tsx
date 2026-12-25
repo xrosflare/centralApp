@@ -5,6 +5,8 @@ import { useAuth } from '../auth/context'
 import { SystemPort, SystemPortPlaceholder } from '../components/SystemPort'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
+import { normalize } from '../lib/format'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from './HomePage.module.css'
 
 type LoadState =
@@ -15,14 +17,8 @@ type LoadState =
 /** A busca só aparece quando a lista fica longa. */
 const SEARCH_THRESHOLD = 6
 
-function normalize(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-}
-
 export function HomePage() {
+  useDocumentTitle()
   const { state, logout } = useAuth()
   const user = state.status === 'authenticated' ? state.user : null
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })

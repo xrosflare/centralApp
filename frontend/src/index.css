@@ -15,6 +15,9 @@
   --signal-glow: rgb(240 180 0 / 0.45);
   --danger: #a3241c;
   --danger-bg: #fbecea;
+  /* Diálogos: o que fica atrás escurece e o diálogo flutua. */
+  --backdrop: rgb(19 35 58 / 0.45);
+  --shadow-overlay: 0 1.5rem 4rem rgb(19 35 58 / 0.25);
   color-scheme: light;
 
   /* Escala tipográfica modular (razão 1,25 sobre 16px). */
@@ -53,6 +56,8 @@
   --signal-glow: rgb(240 180 0 / 0.35);
   --danger: #ff9d91;
   --danger-bg: #3a1d1c;
+  --backdrop: rgb(2 6 12 / 0.7);
+  --shadow-overlay: 0 1.5rem 4rem rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
@@ -81,7 +86,9 @@ p {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
