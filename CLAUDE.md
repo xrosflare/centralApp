@@ -1,0 +1,74 @@
+# Central App: instruções para o Claude
+
+Portal que reúne os demais projetos do autor: o usuário faz login uma vez e vê
+os sistemas que pode acessar. Responda e escreva textos de interface em
+**português do Brasil**.
+
+## Estrutura
+
+- `backend/`: API NestJS 12 (ESM), TypeORM e PostgreSQL. Convenções específicas
+  do Nest estão em [backend/AGENTS.md](backend/AGENTS.md); as skills oficiais do
+  Nest ficam em `backend/.claude/skills`.
+- `frontend/`: React 19, Vite e React Router, com CSS Modules.
+- `database/`: imagem do PostgreSQL (Dockerfile e scripts de inicialização).
+- Raiz: `docker-compose.yml` (db, backend, frontend), `.env.example` e scripts
+  no `package.json`.
+
+## Comandos
+
+```bash
+npm run setup                 # instala dependências dos dois projetos
+npm run db:up                 # só o PostgreSQL, para desenvolvimento local
+npm run dev:backend           # API em http://localhost:3000/api
+npm run dev:frontend          # site em http://localhost:5173 (proxy de /api)
+npm run docker:up             # tudo em containers -> http://localhost:8080
+npm test                      # testes unitários do backend
+npm run test:e2e              # e2e do backend (precisa do banco rodando)
+npm run lint && npm run build # antes de considerar uma tarefa pronta
+```
+
+## Regras do backend
+
+- Toda rota passa pelo guard global de autenticação. Abra uma rota com
+  `@Public()` e declare quem pode usá-la com `@Can(AdminPolicy, 'manage')` ou
+  `@Can.Anyone()`: rota sem declaração responde 403.
+- Valide entradas com schemas Zod (`*.schemas.ts`) via `@Body({ schema })` e
+  `@Param('id', { schema: idParam })`.
+- Nunca devolva entidades: mapeie para um tipo de resposta (`to*Response`).
+  O hash da senha nunca sai do `UsersService`.
+- Schema do banco muda só por migration:
+  `cd backend && npm run migration:generate -- src/database/migrations/NomeDaMudanca`.
+  Nunca ligue `synchronize`. Leia o SQL gerado antes de commitar.
+- Atualize com `repo.update()`/`repo.delete()` checando `affected` (não
+  `save()` de entidade carregada) e converta violações de constraint em
+  409/400 (`database/pg-errors.ts`).
+- Imports relativos terminam em `.js`; testes usam Vitest (`vi.fn()`).
+
+## Regras do frontend
+
+- Chamadas à API passam por `src/api/client.ts`; a sessão fica em `src/auth/`.
+- Use os tokens de `src/index.css` (cores, escala tipográfica, raios). A
+  identidade é um painel de comutação: aço claro, azul-marinho e âmbar só para
+  estados ativos/foco. Fonte única: Archivo variável (eixo de largura).
+- URLs vindas da API só viram link se forem http/https.
+- Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
+
+## Variáveis de ambiente
+
+Ao criar ou mudar uma variável, atualize **todos** estes lugares:
+
+1. `backend/src/config/env.ts` (schema validado na inicialização);
+2. `backend/.env.example` e `.env.example` da raiz, com um comentário dizendo o
+   que é, se é obrigatória, um exemplo e como gerar quando for segredo;
+3. `docker-compose.yml` (bloco `environment` do serviço).
+
+Arquivos `.env` nunca são commitados nem lidos para dentro de imagens Docker.
+
+## Commits e pull requests
+
+- Commits pequenos, um por etapa lógica, no formato Conventional Commits com
+  descrição em português: `feat(backend): ...`, `fix(frontend): ...`,
+  `docs: ...`, `build: ...`, `test: ...`, `chore: ...`.
+- **Não adicione linhas de co-autoria** (`Co-Authored-By`) nem assinaturas
+  "Generated with ..." em commits e PRs.
+- Só faça commit ou push quando a pessoa pedir.
