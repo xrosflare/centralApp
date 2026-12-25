@@ -15,10 +15,17 @@ const optional = <T extends z.ZodType>(schema: T) =>
   );
 
 /**
+ * Segredo dos `.env.example`, para a aplicação rodar localmente sem configurar
+ * nada. Recusado quando NODE_ENV=production.
+ */
+export const DEV_JWT_SECRET =
+  'segredo-de-desenvolvimento-local-troque-em-producao';
+
+/**
  * Variáveis de ambiente validadas na inicialização: a aplicação não sobe com
  * configuração faltando ou inválida.
  */
-export const envSchema = z.object({
+const baseEnvSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'production', 'test'])
     .default('development'),
@@ -49,6 +56,30 @@ export const envSchema = z.object({
   ADMIN_NAME: z.string().min(1).default('Administrador'),
   ADMIN_EMAIL: optional(z.email()),
   ADMIN_PASSWORD: optional(z.string().min(8)),
+
+  /** Cria as contas de desenvolvimento (admin/admin, testerA e testerB). */
+  SEED_DEV_USERS: z.stringbool().default(false),
+});
+
+/** Travas de produção: nada de contas de teste nem do segredo de exemplo. */
+export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV !== 'production') return;
+  if (env.SEED_DEV_USERS) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SEED_DEV_USERS'],
+      message:
+        'SEED_DEV_USERS cria contas com senhas fracas e não é permitido com NODE_ENV=production',
+    });
+  }
+  if (env.JWT_SECRET === DEV_JWT_SECRET) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['JWT_SECRET'],
+      message:
+        'JWT_SECRET ainda é o valor de exemplo; gere um segredo novo para produção',
+    });
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;

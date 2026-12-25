@@ -14,13 +14,22 @@ import {
   PG_UNIQUE_VIOLATION,
 } from '../database/pg-errors.js';
 import { System } from '../systems/system.entity.js';
-import { User } from './user.entity.js';
+import { User, type UserRole } from './user.entity.js';
 import { toUserResponse, type UserResponse } from './user.response.js';
 import type { CreateUserDto, UpdateUserDto } from './users.schemas.js';
 
 export interface UserCredentials {
   user: User;
   passwordHash: string;
+}
+
+/** Conta fixa criada pelo seed (sem as regras de força de senha da API). */
+export interface SeedUser {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+  role: UserRole;
 }
 
 @Injectable()
@@ -64,6 +73,53 @@ export class UsersService {
 
   count(): Promise<number> {
     return this.users.count();
+  }
+
+  /**
+   * Garante que a conta de seed exista com as credenciais definidas: cria se
+   * faltar; se existir (pelo nome de usuário ou e-mail), restaura usuário,
+   * e-mail, papel, ativação e senha. Não aplica as regras de força de senha.
+   */
+  async ensureSeedUser(
+    seed: SeedUser,
+  ): Promise<'created' | 'updated' | 'unchanged'> {
+    const found = await this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.username = :username OR user.email = :email', {
+        username: seed.username,
+        email: seed.email,
+      })
+      .getOne();
+
+    if (!found) {
+      await this.runWrite(async () => {
+        await this.users.insert({
+          name: seed.name,
+          username: seed.username,
+          email: seed.email,
+          passwordHash: await this.passwordHasher.hash(seed.password),
+          role: seed.role,
+          isActive: true,
+        });
+      });
+      return 'created';
+    }
+
+    const changes: Partial<User> = {};
+    if (found.username !== seed.username) changes.username = seed.username;
+    if (found.email !== seed.email) changes.email = seed.email;
+    if (found.role !== seed.role) changes.role = seed.role;
+    if (!found.isActive) changes.isActive = true;
+    if (
+      !(await this.passwordHasher.verify(seed.password, found.passwordHash))
+    ) {
+      changes.passwordHash = await this.passwordHasher.hash(seed.password);
+    }
+    if (Object.keys(changes).length === 0) return 'unchanged';
+
+    await this.runWrite(() => this.users.update({ id: found.id }, changes));
+    return 'updated';
   }
 
   // ---------------------------------------------------------------------------
