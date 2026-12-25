@@ -27,6 +27,13 @@ existem só com `SEED_DEV_USERS=true` e são restauradas a cada inicialização
 (senha, perfil e status voltam ao padrão). Para publicar num servidor, veja
 [Produção](#produção).
 
+Quem preferir uma conta própria usa **Criar conta**, na tela de login
+(`SIGNUP_ENABLED=true`, já ligado nos `.env.example`). A conta nasce como
+usuário comum e sem sistemas: um administrador libera os que ela vai usar.
+
+O interruptor **Modo escuro** fica no login e no cabeçalho. Sem escolha salva,
+o site segue o tema do sistema operacional.
+
 ### Opção 1: tudo em containers (só precisa do Docker)
 
 ```bash
@@ -82,6 +89,8 @@ define outro valor), a API **se recusa a iniciar** se `SEED_DEV_USERS=true` ou s
 - [ ] `DB_PASSWORD` longa e aleatória, antes de o banco ser criado;
 - [ ] `ADMIN_EMAIL` e `ADMIN_PASSWORD`: o primeiro administrador, criado só
   quando o banco não tem nenhum usuário;
+- [ ] `SIGNUP_ENABLED=false`, a menos que queira que qualquer visitante crie
+  uma conta;
 - [ ] `CORS_ORIGINS` com o endereço público do site.
 
 Um banco que já rodou com `SEED_DEV_USERS=true` guarda as contas de
@@ -97,6 +106,8 @@ exceto as marcadas como públicas. Exemplos prontos em
 | Método | Rota                 | Acesso     | Descrição                                     |
 | ------ | -------------------- | ---------- | --------------------------------------------- |
 | GET    | `/health`            | público    | Saúde da API e do banco                       |
+| GET    | `/auth/options`      | público    | Se o cadastro está aberto (`signupEnabled`)   |
+| POST   | `/auth/signup`       | público    | Cria conta comum (`name`, `username`, `email`, `password`) e devolve o token; só com `SIGNUP_ENABLED=true` |
 | POST   | `/auth/login`        | público    | Login com `login` (usuário ou e-mail) e `password`; devolve `accessToken` e o usuário |
 | GET    | `/auth/me`           | logado     | Dados do usuário logado                       |
 | GET    | `/systems/mine`      | logado     | Sistemas ativos que o usuário pode acessar    |
@@ -127,8 +138,11 @@ usuários veem apenas os sistemas vinculados a eles.
   requisição: desativar ou excluir alguém vale na hora.
 - Autorização por política (`@nestjs/authorization`): toda rota precisa
   declarar quem pode acessá-la, e o que não declara é negado.
-- Rate limit: 5 tentativas de login por minuto por IP e `THROTTLE_LIMIT`
-  requisições por minuto nas demais rotas.
+- Rate limit: 5 tentativas de login por minuto por IP, 10 cadastros por hora
+  por IP e `THROTTLE_LIMIT` requisições por minuto nas demais rotas.
+- O cadastro público só cria usuários comuns, ativos e sem sistemas: papel,
+  status e sistemas enviados no corpo são descartados. Ele revela se um
+  usuário ou e-mail já existe (409), o normal num cadastro.
 - `helmet` (cabeçalhos de segurança), CORS restrito a `CORS_ORIGINS`,
   validação de toda entrada com Zod e URLs de sistemas limitadas a http/https.
 - O administrador não consegue excluir, desativar ou rebaixar a si mesmo.

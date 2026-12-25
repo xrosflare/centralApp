@@ -50,6 +50,11 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
 - Use os tokens de `src/index.css` (cores, escala tipográfica, raios). A
   identidade é um painel de comutação: aço claro, azul-marinho e âmbar só para
   estados ativos/foco. Fonte única: Archivo variável (eixo de largura).
+- Há modo escuro (`:root[data-theme='dark']` redefine os tokens). Nada de cor
+  fixa em CSS de componente: use as variáveis. Cabeçalho e lado da marca usam
+  `--chrome`/`--on-chrome`, escuros nos dois temas. O tema fica em
+  `src/theme/useTheme.ts`, e o script do `index.html` aplica antes da
+  primeira pintura (mantenha os dois com a mesma regra).
 - URLs vindas da API só viram link se forem http/https.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
@@ -65,6 +70,11 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
   afrouxe.
 - `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`
   ou com o `JWT_SECRET` de exemplo (`DEV_JWT_SECRET`). Mantenha essas travas.
+- Cadastro público (`POST /api/auth/signup`, tela `/criar-conta`) só com
+  `SIGNUP_ENABLED=true`. O `signupSchema` aceita apenas nome, usuário, e-mail e
+  senha, e o `AuthService` força `role: 'user'`: nunca deixe o corpo escolher
+  papel, status ou sistemas. O front pergunta em `GET /api/auth/options` se
+  mostra o botão.
 
 ## Variáveis de ambiente
 
