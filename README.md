@@ -12,14 +12,25 @@ que pode acessar, com um clique para abrir cada um.
 
 ## Como rodar
 
-Na primeira inicialização a API aplica as migrations e cria o administrador
-definido em `ADMIN_EMAIL` / `ADMIN_PASSWORD` (só quando o banco ainda não tem
-nenhum usuário).
+Os arquivos `.env.example` já vêm prontos para rodar no seu computador: basta
+copiar. Ao iniciar, a API aplica as migrations e cria as contas de
+desenvolvimento.
+
+| Usuário   | Senha   | Perfil        | E-mail                  |
+| --------- | ------- | ------------- | ----------------------- |
+| `admin`   | `admin` | administrador | `admin@central.local`   |
+| `testerA` | `12345` | usuário comum | `testera@central.local` |
+| `testerB` | `12345` | usuário comum | `testerb@central.local` |
+
+O login aceita o usuário ou o e-mail, sem diferenciar maiúsculas. Essas contas
+existem só com `SEED_DEV_USERS=true` e são restauradas a cada inicialização
+(senha, perfil e status voltam ao padrão). Para publicar num servidor, veja
+[Produção](#produção).
 
 ### Opção 1: tudo em containers (só precisa do Docker)
 
 ```bash
-cp .env.example .env     # preencha JWT_SECRET e troque as senhas marcadas com [TROQUE]
+cp .env.example .env     # os valores de exemplo funcionam localmente
 npm run docker:up        # ou: docker compose up -d --build
 ```
 
@@ -32,7 +43,7 @@ dados sobrevivem a `docker compose down`. Para apagar tudo, inclusive os dados:
 
 ```bash
 npm run setup            # instala as dependências do backend e do frontend
-cp backend/.env.example backend/.env   # preencha JWT_SECRET e ADMIN_PASSWORD
+cp backend/.env.example backend/.env   # os valores de exemplo funcionam localmente
 npm run db:up            # sobe só o PostgreSQL (porta 5432)
 
 npm run dev:backend      # API em http://localhost:3000/api (recarrega ao salvar)
@@ -44,8 +55,8 @@ Em desenvolvimento, o Vite encaminha `/api` para a porta 3000.
 ## Variáveis de ambiente
 
 Cada `.env.example` explica, variável por variável, o que configurar. Copie o
-arquivo para `.env` no mesmo lugar e preencha. Os arquivos `.env` nunca vão para
-o git.
+arquivo para `.env` no mesmo lugar; para uso local não é preciso mudar nada. Os
+arquivos `.env` nunca vão para o git.
 
 | Arquivo                 | Quando usar                                         |
 | ----------------------- | --------------------------------------------------- |
@@ -60,6 +71,23 @@ como `JWT_SECRET` (mínimo de 32 caracteres). Para gerar um segredo:
 node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 ```
 
+## Produção
+
+Com `NODE_ENV=production` (o padrão do `docker-compose.yml` quando o `.env` não
+define outro valor), a API **se recusa a iniciar** se `SEED_DEV_USERS=true` ou se
+`JWT_SECRET` for o segredo de exemplo, que é público. Antes de publicar:
+
+- [ ] `NODE_ENV=production` e `SEED_DEV_USERS=false`;
+- [ ] `JWT_SECRET` gerado com o comando acima;
+- [ ] `DB_PASSWORD` longa e aleatória, antes de o banco ser criado;
+- [ ] `ADMIN_EMAIL` e `ADMIN_PASSWORD`: o primeiro administrador, criado só
+  quando o banco não tem nenhum usuário;
+- [ ] `CORS_ORIGINS` com o endereço público do site.
+
+Um banco que já rodou com `SEED_DEV_USERS=true` guarda as contas de
+desenvolvimento com senhas fracas: comece com um banco novo ou desative-as pela
+API.
+
 ## API
 
 Todas as rotas ficam sob `/api` e exigem `Authorization: Bearer <token>`,
@@ -69,7 +97,7 @@ exceto as marcadas como públicas. Exemplos prontos em
 | Método | Rota                 | Acesso     | Descrição                                     |
 | ------ | -------------------- | ---------- | --------------------------------------------- |
 | GET    | `/health`            | público    | Saúde da API e do banco                       |
-| POST   | `/auth/login`        | público    | Login; devolve `accessToken` e o usuário      |
+| POST   | `/auth/login`        | público    | Login com `login` (usuário ou e-mail) e `password`; devolve `accessToken` e o usuário |
 | GET    | `/auth/me`           | logado     | Dados do usuário logado                       |
 | GET    | `/systems/mine`      | logado     | Sistemas ativos que o usuário pode acessar    |
 | GET    | `/systems`           | admin      | Todos os sistemas (inclusive inativos)        |
@@ -79,7 +107,7 @@ exceto as marcadas como públicas. Exemplos prontos em
 | DELETE | `/systems/:id`       | admin      | Exclui sistema                                |
 | GET    | `/users`             | admin      | Lista usuários com seus sistemas              |
 | GET    | `/users/:id`         | admin      | Um usuário                                    |
-| POST   | `/users`             | admin      | Cria usuário (`systemIds` opcional)           |
+| POST   | `/users`             | admin      | Cria usuário (`username` e `systemIds` opcionais) |
 | PATCH  | `/users/:id`         | admin      | Atualiza usuário (inclusive senha e papel)    |
 | DELETE | `/users/:id`         | admin      | Exclui usuário                                |
 | PUT    | `/users/:id/systems` | admin      | Define a lista de sistemas do usuário         |
@@ -90,8 +118,10 @@ usuários veem apenas os sistemas vinculados a eles.
 ## Segurança
 
 - Senhas com hash **scrypt** (`@nestjs/authentication`); o hash nunca sai da API.
-- Login com verificação de tempo constante: e-mail inexistente, senha errada e
+- Login com verificação de tempo constante: usuário inexistente, senha errada e
   usuário inativo recebem a mesma resposta, no mesmo tempo.
+- Senhas cadastradas pela API exigem 8+ caracteres, com letra e número. Só as
+  contas de desenvolvimento fogem da regra, e elas são proibidas em produção.
 - **JWT** assinado com `JWT_SECRET` (mínimo de 32 caracteres), com validade em
   `JWT_TTL`, `issuer` e `audience`. O usuário é recarregado do banco a cada
   requisição: desativar ou excluir alguém vale na hora.
@@ -103,7 +133,8 @@ usuários veem apenas os sistemas vinculados a eles.
   validação de toda entrada com Zod e URLs de sistemas limitadas a http/https.
 - O administrador não consegue excluir, desativar ou rebaixar a si mesmo.
 - Variáveis de ambiente validadas na inicialização: a API não sobe com
-  configuração faltando.
+  configuração faltando, nem em produção com segredo de exemplo ou contas de
+  desenvolvimento ligadas.
 
 ## Banco de dados
 

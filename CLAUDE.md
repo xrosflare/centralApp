@@ -53,6 +53,19 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
 - URLs vindas da API só viram link se forem http/https.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
+## Contas e login
+
+- Login por `login` (usuário **ou** e-mail, minúsculo) e `password`. O
+  `username` é opcional e único (`uq_users_username`).
+- Com `SEED_DEV_USERS=true`, o `SeedService` garante a cada start as contas de
+  `src/users/dev-users.ts`: `admin`/`admin`, `testerA`/`12345` e
+  `testerB`/`12345`. Use-as para testar localmente; não peça credenciais.
+- Essas senhas fracas furam a política de senha de propósito. A política forte
+  (`passwordSchema`) continua valendo para quem é criado pela API: não a
+  afrouxe.
+- `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`
+  ou com o `JWT_SECRET` de exemplo (`DEV_JWT_SECRET`). Mantenha essas travas.
+
 ## Variáveis de ambiente
 
 Ao criar ou mudar uma variável, atualize **todos** estes lugares:
