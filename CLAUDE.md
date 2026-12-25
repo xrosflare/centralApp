@@ -55,7 +55,14 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
   `--chrome`/`--on-chrome`, escuros nos dois temas. O tema fica em
   `src/theme/useTheme.ts`, e o script do `index.html` aplica antes da
   primeira pintura (mantenha os dois com a mesma regra).
-- URLs vindas da API só viram link se forem http/https.
+- URLs vindas da API só viram link se forem http/https (`safeHost` em
+  `src/lib/format.ts`).
+- Telas de quem está logado ficam dentro do `AppShell` (cabeçalho). A
+  administração mora em `src/pages/admin/`, atrás do `RequireAdmin`, que é só
+  conveniência: quem barra de verdade é a API (403).
+- Diálogos usam `components/Dialog.tsx` (`<dialog>` nativo: foco preso, Esc
+  fecha, foco volta a quem abriu). Campos reutilizam `components/Form.module.css`
+  e `PasswordField`.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
 ## Contas e login

@@ -34,6 +34,19 @@ usuário comum e sem sistemas: um administrador libera os que ela vai usar.
 O interruptor **Modo escuro** fica no login e no cabeçalho. Sem escolha salva,
 o site segue o tema do sistema operacional.
 
+### Administração
+
+Quem é administrador vê **Administração** no cabeçalho (`/admin`):
+
+- **Usuários**: cria, edita, desativa e exclui contas, troca o perfil e liga
+  os sistemas que cada pessoa pode abrir;
+- **Sistemas**: cadastra os atalhos da tela inicial (nome, endereço,
+  descrição e ícone), com prévia de como vão aparecer, e mostra quantas
+  pessoas têm acesso a cada um.
+
+Por segurança, o administrador não consegue rebaixar, desativar nem excluir a
+própria conta.
+
 ### Opção 1: tudo em containers (só precisa do Docker)
 
 ```bash
