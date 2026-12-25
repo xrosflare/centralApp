@@ -13,6 +13,9 @@ os sistemas que pode acessar. Responda e escreva textos de interface em
 - `database/`: imagem do PostgreSQL (Dockerfile e scripts de inicialização).
 - Raiz: `docker-compose.yml` (db, backend, frontend), `.env.example` e scripts
   no `package.json`.
+- `.github/workflows/ci.yml`: CI no GitHub Actions (lint, testes, e2e, build e
+  teste de fumaça das imagens Docker) em todo push e PR. Detalhes no
+  [TESTES.md](TESTES.md#integração-contínua).
 
 ## Comandos
 
@@ -112,7 +115,8 @@ Ao criar ou mudar uma variável, atualize **todos** estes lugares:
 1. `backend/src/config/env.ts` (schema validado na inicialização);
 2. `backend/.env.example` e `.env.example` da raiz, com um comentário dizendo o
    que é, se é obrigatória, um exemplo e como gerar quando for segredo;
-3. `docker-compose.yml` (bloco `environment` do serviço).
+3. `docker-compose.yml` (bloco `environment` do serviço);
+4. `.github/workflows/ci.yml`, se o e2e ou o teste de fumaça precisarem dela.
 
 Arquivos `.env` nunca são commitados nem lidos para dentro de imagens Docker.
 

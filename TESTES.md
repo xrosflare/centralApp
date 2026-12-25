@@ -100,12 +100,21 @@ Docker para o e2e), diga isso em vez de dar como verificado.
 
 ## Integração contínua
 
-Ainda não há pipeline no repositório. Quando houver (Jenkins, GitHub Actions ou
-outro), ele roda as mesmas etapas e barra o merge se alguma falhar:
+O GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) roda
+este mesmo checklist em todo push e em todo PR para `develop` e `main`, nas
+máquinas do GitHub, sem servidor nem segredos:
 
-1. `npm ci` em `backend/` e em `frontend/`;
-2. `npm run lint` e `npm test`;
-3. `npm run test:e2e` com um PostgreSQL de serviço e as variáveis do
-   `backend/.env.example` vindas das credenciais do CI (nunca de um `.env`
-   commitado);
-4. `npm run build` e, na `main`, `docker compose build`.
+| Job | O que confere |
+| --- | --- |
+| Backend (lint, unitários, build) | `npm run lint`, `npm test` e `npm run build` no `backend/` |
+| Frontend (lint, testes, build) | o mesmo no `frontend/` |
+| Backend e2e (cadastro aberto / fechado) | `npm run test:e2e` contra o PostgreSQL do `database/`, uma vez com `SIGNUP_ENABLED=true` e outra com `false` |
+| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA e o 401 sem token |
+
+- Um PR só está pronto com todos os jobs verdes. Se o CI falhar, corrija na
+  mesma branch e registre a lição em `aprendizado/`.
+- Ao mudar scripts, versão do Node, variáveis de ambiente ou o
+  `docker-compose.yml`, confira se o `ci.yml` precisa acompanhar.
+- O CI usa valores descartáveis (banco local do job, `JWT_SECRET` de teste ou
+  gerado na hora). Segredos de verdade só entram quando houver deploy, nos
+  *Secrets* do GitHub, nunca no repositório.
