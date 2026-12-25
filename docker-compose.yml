@@ -4,6 +4,14 @@
 #   Só o banco (dev):  docker compose up -d db
 #
 # As variáveis vêm do arquivo .env na raiz (copie de .env.example).
+#
+# Portas e nomes daqui são RESERVADOS para a Central (8080, 3000, 5432; projeto
+# centralapp, containers central-app-*, volume centralapp_pgdata). Outras
+# aplicações usam a própria faixa: INTEGRACAO.md, "Portas e nomes de cada
+# aplicação".
+
+# Fixo para não depender do nome da pasta: com outro nome, volume e rede mudariam.
+name: centralapp
 
 services:
   db:
@@ -40,9 +48,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-central}
       DB_NAME: ${DB_NAME:-central_app}
       DB_SSL: "false"
-      # Sem valor padrão de propósito: a API não sobe sem um segredo definido.
-      JWT_SECRET: ${JWT_SECRET:-}
-      JWT_TTL: ${JWT_TTL:-8h}
+      # Sessão de login: tempo sem uso que a encerra e validade máxima.
+      SESSION_IDLE_TTL: ${SESSION_IDLE_TTL:-2h}
+      SESSION_ABSOLUTE_TTL: ${SESSION_ABSOLUTE_TTL:-12h}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       # true cria admin/admin, testerA/12345 e testerB/12345 (só fora de produção).
       SEED_DEV_USERS: ${SEED_DEV_USERS:-false}

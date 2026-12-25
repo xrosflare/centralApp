@@ -4,6 +4,8 @@ import type { System, SystemInput } from '../../api/types'
 import { Dialog } from '../../components/Dialog'
 import { SystemPort } from '../../components/SystemPort'
 import { plural, safeHost } from '../../lib/format'
+import { useToast } from '../../toast/context'
+import { failure } from '../../toast/failure'
 import form from '../../components/Form.module.css'
 import styles from './Admin.module.css'
 
@@ -13,7 +15,7 @@ interface SystemDialogProps {
   /** Quantos usuários têm acesso liberado (para avisar antes de excluir). */
   accessCount: number
   onClose: () => void
-  onSaved: (system: System, created: boolean) => void
+  onSaved: (system: System) => void
   onDeleted: (system: System) => void
 }
 
@@ -50,6 +52,7 @@ export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const toast = useToast()
 
   const set = <K extends keyof SystemForm>(field: K, value: SystemForm[K]) =>
     setValues((current) => ({ ...current, [field]: value }))
@@ -65,8 +68,12 @@ export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted 
     setBusy(true)
     try {
       const input = toInput(values)
-      const saved = isNew ? await systemsApi.create(input) : await systemsApi.update(system.id, input)
-      onSaved(saved, isNew)
+      const saved = await toast.action(isNew ? systemsApi.create(input) : systemsApi.update(system.id, input), {
+        loading: isNew ? 'Criando sistema…' : 'Salvando alterações…',
+        success: (done) => (isNew ? `Sistema “${done.name}” criado.` : `Alterações em “${done.name}” salvas.`),
+        error: failure(isNew ? 'Não foi possível criar o sistema.' : 'Não foi possível salvar as alterações.'),
+      })
+      onSaved(saved)
       close()
     } catch (err) {
       fail(err, 'Não foi possível salvar. Tente de novo.')
@@ -78,7 +85,11 @@ export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted 
     setError(null)
     setBusy(true)
     try {
-      await systemsApi.remove(system.id)
+      await toast.action(systemsApi.remove(system.id), {
+        loading: `Excluindo “${system.name}”…`,
+        success: `Sistema “${system.name}” excluído.`,
+        error: failure('Não foi possível excluir o sistema.'),
+      })
       onDeleted(system)
       close()
     } catch (err) {

@@ -4,7 +4,7 @@
   padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 2.5rem) 4rem;
 }
 
-/* Abas da administração: a ativa ganha a lâmpada âmbar embaixo, como no cabeçalho. */
+/* Abas da administração: a ativa ganha a luz verde embaixo, como no cabeçalho. */
 .tabs {
   display: flex;
   gap: 0.25rem;
@@ -33,7 +33,7 @@
   bottom: -1px;
   left: 0.875rem;
   height: 2px;
-  background: var(--signal);
+  background: var(--ok-mark);
 }
 
 .tab:focus-visible {
@@ -144,29 +144,6 @@
   height: 2.125rem;
   padding: 0 0.75rem;
   font-size: var(--text-sm);
-}
-
-/* Confirmação da última ação: uma lâmpada acesa ao lado do texto. */
-.flash {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-size: 0.9375rem;
-}
-
-.flash::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 8px var(--signal-glow);
 }
 
 .status {
@@ -314,9 +291,9 @@
 }
 
 .lampOn::before {
-  border-color: var(--signal);
-  background: var(--signal);
-  box-shadow: 0 0 6px var(--signal-glow);
+  border-color: var(--ok-mark);
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok-glow);
 }
 
 /* Formulário dentro do diálogo: corpo com rolagem e rodapé fixo. */
@@ -530,12 +507,12 @@
 }
 
 .port:has(:checked) .portSocket {
-  border-color: var(--signal);
+  border-color: var(--ok-mark);
 }
 
 .port:has(:checked) .portSocket::after {
-  background: var(--signal);
-  box-shadow: 0 0 10px 1px var(--signal-glow);
+  background: var(--ok);
+  box-shadow: 0 0 10px 1px var(--ok-glow);
 }
 
 .portText {

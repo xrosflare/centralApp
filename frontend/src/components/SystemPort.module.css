@@ -45,8 +45,8 @@ a.port:focus-visible {
 
 a.port:hover .lamp,
 a.port:focus-visible .lamp {
-  background: var(--signal);
-  box-shadow: 0 0 0 4px var(--signal-glow);
+  background: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-glow);
 }
 
 .body {

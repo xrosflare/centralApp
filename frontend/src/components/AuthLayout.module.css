@@ -53,14 +53,14 @@
 
 @keyframes ring-on {
   to {
-    border-color: var(--signal);
+    border-color: var(--ok);
   }
 }
 
 @keyframes lamp-on {
   to {
-    background: var(--signal);
-    box-shadow: 0 0 14px 2px var(--signal-glow);
+    background: var(--ok);
+    box-shadow: 0 0 14px 2px var(--ok-glow);
   }
 }
 

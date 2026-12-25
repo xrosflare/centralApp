@@ -13,6 +13,9 @@ os sistemas que pode acessar. Responda e escreva textos de interface em
 - `database/`: imagem do PostgreSQL (Dockerfile e scripts de inicialização).
 - Raiz: `docker-compose.yml` (db, backend, frontend), `.env.example` e scripts
   no `package.json`.
+- `.github/workflows/ci.yml`: CI no GitHub Actions (lint, testes, e2e, build e
+  teste de fumaça das imagens Docker) em todo push e PR. Detalhes no
+  [TESTES.md](TESTES.md#integração-contínua).
 
 ## Comandos
 
@@ -22,10 +25,39 @@ npm run db:up                 # só o PostgreSQL, para desenvolvimento local
 npm run dev:backend           # API em http://localhost:3000/api
 npm run dev:frontend          # site em http://localhost:5173 (proxy de /api)
 npm run docker:up             # tudo em containers -> http://localhost:8080
-npm test                      # testes unitários do backend
+npm test                      # testes unitários do backend e do frontend
 npm run test:e2e              # e2e do backend (precisa do banco rodando)
 npm run lint && npm run build # antes de considerar uma tarefa pronta
 ```
+
+## Testes
+
+Toda funcionalidade nova ou correção vem com testes no backend e no frontend,
+conforme o que mudou: sem teste, a tarefa não está pronta. As regras completas
+(ferramentas, o que testar em cada tipo de mudança, checklist antes do PR)
+estão em [TESTES.md](TESTES.md), importado aqui:
+
+@TESTES.md
+
+## Aprendizado
+
+Sempre que um teste falhar sem ser de propósito, algum comando quebrar ou uma
+suposição se mostrar errada, registre a lição num arquivo novo em
+`aprendizado/` antes de dar a tarefa como pronta: causa, correção e como
+evitar. Se a causa já estiver registrada, atualize a lição existente. Como
+escrever: [aprendizado/README.md](aprendizado/README.md).
+
+Antes de mexer numa área, siga as regras do índice abaixo e abra a lição que
+tocar no que vai mudar. Só o índice fica sempre no contexto:
+
+@aprendizado/INDICE.md
+
+## Pendências
+
+Percebeu algo que falta durante outra tarefa? Não desvie nem resolva por conta
+própria: anote em [PENDENCIAS.md](PENDENCIAS.md) (o que falta, onde, por que
+importa e de onde veio) e siga a tarefa. No resumo, diga o que anotou. Ao
+resolver um item, tire-o da lista no mesmo PR.
 
 ## Regras do backend
 
@@ -48,8 +80,14 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
 
 - Chamadas à API passam por `src/api/client.ts`; a sessão fica em `src/auth/`.
 - Use os tokens de `src/index.css` (cores, escala tipográfica, raios). A
-  identidade é um painel de comutação: aço claro, azul-marinho e âmbar só para
-  estados ativos/foco. Fonte única: Archivo variável (eixo de largura).
+  identidade é um painel de comutação em aço claro e azul-marinho, com luzes
+  de status. Fonte única: Archivo variável (eixo de largura).
+- Cores de status, iguais em qualquer lugar: **verde neon** (`--ok`) é tudo
+  certo (sucesso, ativo, selecionado, ligado, aba atual); **âmbar**
+  (`--attention`) é atenção ou instabilidade (espera longa, sessão
+  encerrada, a linha de atividade do cabeçalho); **vermelho** (`--danger`,
+  `--danger-on-chrome`) é erro. Sobre a superfície clara, aros e sublinhados
+  verdes usam `--ok-mark`, porque o neon some no fundo claro.
 - Há modo escuro (`:root[data-theme='dark']` redefine os tokens). Nada de cor
   fixa em CSS de componente: use as variáveis. Cabeçalho e lado da marca usam
   `--chrome`/`--on-chrome`, escuros nos dois temas. O tema fica em
@@ -63,6 +101,20 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
 - Diálogos usam `components/Dialog.tsx` (`<dialog>` nativo: foco preso, Esc
   fecha, foco volta a quem abriu). Campos reutilizam `components/Form.module.css`
   e `PasswordField`.
+- Resposta visual: toda ação (criar, salvar, excluir, sair, criar conta)
+  passa por `toast.action(promessa, { loading, success, error })` de
+  `useToast()` (`src/toast/`). Se passar de 1 s, aparece o aviso âmbar de
+  espera, e o mesmo aviso vira verde ou vermelho no fim; rápida, mostra só o
+  resultado. Use `failure('Não foi possível …')` de `src/toast/failure.ts` no
+  `error`: ele mostra o motivo da API e deixa o 401 com o aviso âmbar de
+  sessão encerrada. Erro de formulário aparece ao lado do campo **e** num
+  aviso vermelho (no login também). O botão em andamento fica desabilitado e
+  diz o que está fazendo ("Salvando…"). A linha âmbar do cabeçalho
+  (`useApiBusy`) mostra chamadas lentas sozinha.
+- Os avisos ficam no canto superior direito, logo abaixo do cabeçalho (o
+  `AppShell` publica a borda dele em `--header-bottom`), na camada do topo
+  (popover), por cima de diálogos abertos. Entram deslizando e a lâmpada
+  pisca duas vezes; com `prefers-reduced-motion`, só aparecem.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
 ## Contas e login
@@ -75,13 +127,48 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
 - Essas senhas fracas furam a política de senha de propósito. A política forte
   (`passwordSchema`) continua valendo para quem é criado pela API: não a
   afrouxe.
-- `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`
-  ou com o `JWT_SECRET` de exemplo (`DEV_JWT_SECRET`). Mantenha essas travas.
+- `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`.
+  Mantenha essa trava.
+- A sessão fica no servidor: cookie `HttpOnly` `__Host-central_sid`
+  (`SessionAuth`, `TypeOrmSessionStore`, tabela `sessions`). Sair é
+  `POST /api/auth/logout`, e os prazos vêm de `SESSION_IDLE_TTL` e
+  `SESSION_ABSOLUTE_TTL`. Não volte a guardar token no navegador nem a aceitar
+  `Authorization: Bearer`. A proteção contra CSRF (`enableCsrfProtection`) e o
+  `session.trustedOrigins` usam a mesma lista do CORS (`CORS_ORIGINS`).
 - Cadastro público (`POST /api/auth/signup`, tela `/criar-conta`) só com
   `SIGNUP_ENABLED=true`. O `signupSchema` aceita apenas nome, usuário, e-mail e
   senha, e o `AuthService` força `role: 'user'`: nunca deixe o corpo escolher
   papel, status ou sistemas. O front pergunta em `GET /api/auth/options` se
   mostra o botão.
+
+## Integração de aplicações (login único)
+
+A Central também vai ser o login das outras aplicações do autor: elas não têm
+login próprio, entram pela Central e saem junto quando a sessão dela acaba. O
+contrato está em [INTEGRACAO.md](INTEGRACAO.md). Ele ainda está **planejado,
+sem implementação**.
+
+- Ao mexer em login, sessão, tokens ou cadastro de sistemas, leia o contrato
+  antes e não o quebre. Se precisar mudá-lo, atualize o `INTEGRACAO.md` no
+  mesmo PR.
+- Ao criar uma aplicação que será apontada pela Central, siga a seção "O que
+  cada aplicação integrada precisa ter".
+- Sistemas do tipo link, que só abrem a URL, continuam funcionando como hoje.
+
+## Portas e nomes reservados
+
+A Central ocupa **sempre** estes recursos na máquina do autor. Nenhuma outra
+aplicação os usa, e eles não mudam:
+
+| Recurso | Reservado para a Central |
+| --- | --- |
+| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`) |
+| Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
+| Banco | `central_app`, usuário `central` |
+
+Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
+os nomes pela regra do [INTEGRACAO.md](INTEGRACAO.md#portas-e-nomes-de-cada-aplicação)
+e registre a aplicação na tabela de lá, no mesmo dia.
 
 ## Variáveis de ambiente
 
@@ -90,12 +177,15 @@ Ao criar ou mudar uma variável, atualize **todos** estes lugares:
 1. `backend/src/config/env.ts` (schema validado na inicialização);
 2. `backend/.env.example` e `.env.example` da raiz, com um comentário dizendo o
    que é, se é obrigatória, um exemplo e como gerar quando for segredo;
-3. `docker-compose.yml` (bloco `environment` do serviço).
+3. `docker-compose.yml` (bloco `environment` do serviço);
+4. `.github/workflows/ci.yml`, se o e2e ou o teste de fumaça precisarem dela.
 
 Arquivos `.env` nunca são commitados nem lidos para dentro de imagens Docker.
 
 ## Commits e pull requests
 
+- Branches: `main` é produção e `develop` junta o que está pronto. Crie
+  `feat/*` ou `fix/*` a partir de `develop` e abra PR para `develop`.
 - Commits pequenos, um por etapa lógica, no formato Conventional Commits com
   descrição em português: `feat(backend): ...`, `fix(frontend): ...`,
   `docs: ...`, `build: ...`, `test: ...`, `chore: ...`.

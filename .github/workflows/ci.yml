@@ -1,0 +1,154 @@
+# CI da Central App: confere cada push e cada pull request.
+#
+# Não precisa de servidor, domínio nem segredo: roda nas máquinas do GitHub,
+# sobe um PostgreSQL descartável e apaga tudo no fim. As etapas seguem o
+# checklist do TESTES.md (lint, testes, e2e e build) e ainda sobem as imagens
+# Docker como em produção.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, develop]
+
+# Só leitura: o CI não publica nada nem mexe no repositório.
+permissions:
+  contents: read
+
+# Um push novo na mesma branch (ou no mesmo PR) cancela a execução anterior.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mesma versão das imagens Docker (node:24-alpine).
+  NODE_VERSION: 24
+
+jobs:
+  backend:
+    name: Backend (lint, unitários, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint, testes, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Backend e2e (cadastro ${{ matrix.signup && 'aberto' || 'fechado' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Os dois estados do cadastro público têm testes próprios.
+        signup: [true, false]
+    env:
+      # Banco descartável do próprio CI: nada disto é configuração de produção.
+      # As variáveis DB_* servem ao backend e ao docker-compose.yml.
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: central
+      DB_PASSWORD: central
+      DB_NAME: central_app
+      SEED_DEV_USERS: true
+      SIGNUP_ENABLED: ${{ matrix.signup }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Sobe o PostgreSQL do projeto (database/Dockerfile)
+        run: docker compose up --detach --wait db
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - name: Testes e2e (aplicam as migrations antes)
+        run: npm run test:e2e
+        working-directory: backend
+      - name: Logs do banco, se algo falhou
+        if: failure()
+        run: docker compose logs db
+
+  docker:
+    name: Docker (imagens e teste de fumaça)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Sobe como em produção: as travas do env.ts valem (sem contas de teste).
+      NODE_ENV: production
+      SEED_DEV_USERS: false
+      SIGNUP_ENABLED: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Constrói as imagens (db, backend, frontend)
+        run: docker compose build
+      - name: Sobe tudo e espera os healthchecks
+        run: docker compose up --detach --wait --wait-timeout 180
+      - name: Teste de fumaça pelo nginx (http://localhost:8080)
+        run: |
+          set -euo pipefail
+          # A API responde através do proxy /api do nginx.
+          curl --fail --silent --show-error http://localhost:8080/api/health | grep -q '"status":"ok"'
+          # O site e o fallback da SPA (rota do React Router) servem o index.html.
+          curl --fail --silent --show-error http://localhost:8080/ | grep -q '<div id="root">'
+          curl --fail --silent --show-error http://localhost:8080/admin/usuarios | grep -q '<div id="root">'
+          # Rota protegida sem sessão: 401.
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/systems/mine)"
+          test "$status" = 401
+          # POST do próprio site passa pela proteção contra CSRF (sair sem sessão: 204)...
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
+            --header 'Origin: http://localhost:8080' --header 'Sec-Fetch-Site: same-origin' \
+            http://localhost:8080/api/auth/logout)"
+          test "$status" = 204
+          # ...e o de página de outra origem é recusado: 403.
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
+            --header 'Origin: https://malicioso.exemplo.com' --header 'Sec-Fetch-Site: cross-site' \
+            http://localhost:8080/api/auth/logout)"
+          test "$status" = 403
+      - name: Logs dos containers, se algo falhou
+        if: failure()
+        run: docker compose logs
+      - name: Derruba os containers
+        if: always()
+        run: docker compose down --volumes

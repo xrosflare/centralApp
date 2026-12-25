@@ -5,6 +5,8 @@ import type { AdminUser, System, UserRole } from '../../api/types'
 import { Dialog } from '../../components/Dialog'
 import { PasswordField } from '../../components/PasswordField'
 import { safeHost } from '../../lib/format'
+import { useToast } from '../../toast/context'
+import { failure } from '../../toast/failure'
 import form from '../../components/Form.module.css'
 import styles from './Admin.module.css'
 
@@ -14,7 +16,7 @@ interface UserDialogProps {
   systems: System[]
   currentUserId: string
   onClose: () => void
-  onSaved: (user: AdminUser, created: boolean) => void
+  onSaved: (user: AdminUser) => void
   onDeleted: (user: AdminUser) => void
 }
 
@@ -48,6 +50,7 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const toast = useToast()
 
   const set = <K extends keyof UserForm>(field: K, value: UserForm[K]) =>
     setValues((current) => ({ ...current, [field]: value }))
@@ -65,10 +68,10 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
     setError(null)
     setBusy(true)
     const username = values.username.trim()
-    try {
-      let saved: AdminUser
+
+    async function persist(): Promise<AdminUser> {
       if (isNew) {
-        saved = await usersApi.create({
+        return usersApi.create({
           name: values.name,
           username: username || undefined,
           email: values.email,
@@ -77,19 +80,26 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
           isActive: values.isActive,
           systemIds: values.systemIds,
         })
-      } else {
-        // Envia o formulário inteiro: repetir depois de uma falha é seguro.
-        await usersApi.update(user.id, {
-          name: values.name,
-          username: username || null,
-          email: values.email,
-          role: values.role,
-          isActive: values.isActive,
-          ...(values.password && { password: values.password }),
-        })
-        saved = await usersApi.setSystems(user.id, values.systemIds)
       }
-      onSaved(saved, isNew)
+      // Envia o formulário inteiro: repetir depois de uma falha é seguro.
+      await usersApi.update(user.id, {
+        name: values.name,
+        username: username || null,
+        email: values.email,
+        role: values.role,
+        isActive: values.isActive,
+        ...(values.password && { password: values.password }),
+      })
+      return usersApi.setSystems(user.id, values.systemIds)
+    }
+
+    try {
+      const saved = await toast.action(persist(), {
+        loading: isNew ? 'Criando usuário…' : 'Salvando alterações…',
+        success: (done) => (isNew ? `Usuário “${done.name}” criado.` : `Alterações em “${done.name}” salvas.`),
+        error: failure(isNew ? 'Não foi possível criar o usuário.' : 'Não foi possível salvar as alterações.'),
+      })
+      onSaved(saved)
       close()
     } catch (err) {
       fail(err, 'Não foi possível salvar. Tente de novo.')
@@ -101,7 +111,11 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
     setError(null)
     setBusy(true)
     try {
-      await usersApi.remove(user.id)
+      await toast.action(usersApi.remove(user.id), {
+        loading: `Excluindo “${user.name}”…`,
+        success: `Usuário “${user.name}” excluído.`,
+        error: failure('Não foi possível excluir o usuário.'),
+      })
       onDeleted(user)
       close()
     } catch (err) {
