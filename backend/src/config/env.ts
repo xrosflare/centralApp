@@ -7,6 +7,13 @@ const csv = z.string().transform((value) =>
     .filter(Boolean),
 );
 
+/** Variável opcional: vazia (`ADMIN_EMAIL=`) conta como não definida. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    schema.optional(),
+  );
+
 /**
  * Variáveis de ambiente validadas na inicialização: a aplicação não sobe com
  * configuração faltando ou inválida.
@@ -40,8 +47,8 @@ export const envSchema = z.object({
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 
   ADMIN_NAME: z.string().min(1).default('Administrador'),
-  ADMIN_EMAIL: z.email().optional(),
-  ADMIN_PASSWORD: z.string().min(8).optional(),
+  ADMIN_EMAIL: optional(z.email()),
+  ADMIN_PASSWORD: optional(z.string().min(8)),
 });
 
 export type Env = z.infer<typeof envSchema>;
