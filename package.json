@@ -1,0 +1,16 @@
+{
+  "name": "central-app",
+  "private": true,
+  "description": "Central App: portal que reúne e redireciona para os demais sistemas",
+  "scripts": {
+    "setup": "npm install --prefix backend && npm install --prefix frontend",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev:backend": "npm run start:dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "test": "npm test --prefix backend",
+    "test:e2e": "npm run test:e2e --prefix backend",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix frontend"
+  }
+}
