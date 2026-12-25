@@ -95,6 +95,11 @@ resolver um item, tire-o da lista no mesmo PR.
 - Diálogos usam `components/Dialog.tsx` (`<dialog>` nativo: foco preso, Esc
   fecha, foco volta a quem abriu). Campos reutilizam `components/Form.module.css`
   e `PasswordField`.
+- Resposta visual: o resultado de uma ação (criou, salvou, excluiu, saiu,
+  sessão encerrada) vira aviso com `useToast()` (`src/toast/`). Erro de
+  formulário fica ao lado do campo, e o botão em andamento fica desabilitado
+  e diz o que está fazendo ("Salvando…"). A linha âmbar do cabeçalho
+  (`useApiBusy`) mostra chamadas lentas sozinha.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
 ## Contas e login
@@ -107,8 +112,14 @@ resolver um item, tire-o da lista no mesmo PR.
 - Essas senhas fracas furam a política de senha de propósito. A política forte
   (`passwordSchema`) continua valendo para quem é criado pela API: não a
   afrouxe.
-- `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`
-  ou com o `JWT_SECRET` de exemplo (`DEV_JWT_SECRET`). Mantenha essas travas.
+- `src/config/env.ts` recusa `NODE_ENV=production` com `SEED_DEV_USERS=true`.
+  Mantenha essa trava.
+- A sessão fica no servidor: cookie `HttpOnly` `__Host-central_sid`
+  (`SessionAuth`, `TypeOrmSessionStore`, tabela `sessions`). Sair é
+  `POST /api/auth/logout`, e os prazos vêm de `SESSION_IDLE_TTL` e
+  `SESSION_ABSOLUTE_TTL`. Não volte a guardar token no navegador nem a aceitar
+  `Authorization: Bearer`. A proteção contra CSRF (`enableCsrfProtection`) e o
+  `session.trustedOrigins` usam a mesma lista do CORS (`CORS_ORIGINS`).
 - Cadastro público (`POST /api/auth/signup`, tela `/criar-conta`) só com
   `SIGNUP_ENABLED=true`. O `signupSchema` aceita apenas nome, usuário, e-mail e
   senha, e o `AuthService` força `role: 'user'`: nunca deixe o corpo escolher

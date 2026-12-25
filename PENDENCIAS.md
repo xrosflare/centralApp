@@ -15,17 +15,11 @@ do produto: é o que ficou para trás, anotado para não se perder.
 
 ## Alta
 
-- [ ] **Sessão revogável no servidor** (backend, frontend, segurança). Hoje o
-  login devolve um JWT de 8 horas guardado no `localStorage`, e "Sair" só
-  apaga o token no navegador (`frontend/src/auth/AuthProvider.tsx`). Não há
-  rota de saída na API: um token copiado continua valendo até expirar. Também
-  é o passo 1 do login único ([INTEGRACAO.md](INTEGRACAO.md#o-que-falta-na-central)).
-  *Origem:* contrato de integração (2026-12-25).
 - [ ] **Login único (SSO): passos 2 a 6 do [INTEGRACAO.md](INTEGRACAO.md#o-que-falta-na-central)**
   (backend, frontend). Chaves assimétricas com JWKS, provedor OpenID Connect,
-  cadastro de clientes na administração, regras de acesso e o portal. Depende
-  do item anterior e precisa estar pronto antes da primeira aplicação
-  integrada. *Origem:* contrato de integração (2026-12-25).
+  cadastro de clientes na administração, regras de acesso e o portal. O passo
+  1 (sessão revogável) já está pronto; o resto precisa estar pronto antes da
+  primeira aplicação integrada. *Origem:* contrato de integração (2026-12-25).
 
 ## Média
 
@@ -34,11 +28,14 @@ do produto: é o que ficou para trás, anotado para não se perder.
   autenticação: faltam o cadastro de usuários e de sistemas pela API, com 403
   para usuário comum, 400, 404, 409 e a liberação de sistemas.
   *Origem:* criação do TESTES.md (2026-12-25).
-- [ ] **Testes do frontend que já existia** (testes). Só `lib/format`,
-  `api/client`, `PasswordField`, `RequireAuth` e `RequireAdmin` têm testes.
-  Faltam as telas de login, cadastro, início e administração (usuários,
-  sistemas, os diálogos e o `useAdminData`), além do `Dialog`, do
-  `ThemeToggle` e do `useTheme`. *Origem:* criação do TESTES.md (2026-12-25).
+- [ ] **Testes do frontend que já existia** (testes). Já têm testes
+  `lib/format`, `api/client`, `PasswordField`, `RequireAuth`, `RequireAdmin`,
+  `AuthProvider`, `AppShell`, os avisos e, nas telas de cadastro e de
+  administração, o aviso de criar e excluir. Faltam a tela de login, a de
+  início, a edição nos diálogos de usuário e sistema (erros, liberação de
+  sistemas, proteções do próprio admin), o erro e o "Tentar de novo" do
+  `useAdminData`, o `ThemeToggle` e o `useTheme`.
+  *Origem:* criação do TESTES.md (2026-12-25).
 - [ ] **Atualização automática de dependências** (infra). Configurar o
   Dependabot para o npm do `backend/` e do `frontend/`, os Dockerfiles e as
   GitHub Actions. Cada atualização vira um PR que o CI já testa.
@@ -53,7 +50,17 @@ do produto: é o que ficou para trás, anotado para não se perder.
 - [ ] **Troca de senha pelo próprio usuário e "Esqueci minha senha"**
   (backend, frontend). Todas as rotas de `/api/users` são só de administrador
   (`backend/src/users/users.controller.ts`): o usuário só troca a senha
-  pedindo ao admin. *Origem:* revisão das pendências (2026-12-25).
+  pedindo ao admin. Quando houver troca de senha, ela deve encerrar as outras
+  sessões do usuário (`SignInService.signOutEverywhere` e `rotateSession`), e
+  cabe uma tela "onde estou conectado" com "sair dos outros dispositivos"
+  (`SessionService.list` e `revoke`). *Origem:* revisão das pendências
+  (2026-12-25), completada na sessão revogável (2026-12-25).
+- [ ] **Entrar pelo IP da máquina na rede local** (infra, segurança). O
+  cookie de sessão é `Secure`: o navegador só o aceita em `https` ou em
+  `http://localhost`. Abrir por `http://192.168.x.x:8080` (outro aparelho na
+  rede) faz o login responder 200 e a próxima chamada dar 401. Quando for
+  preciso, sirva o site em `https` (proxy com certificado) em vez de
+  desligar o `Secure`. *Origem:* sessão revogável (2026-12-25).
 - [ ] **Versão do Node alinhada** (infra, docs). O README pede Node 22+, mas as
   imagens Docker e o CI usam o 24, e não há `.nvmrc` nem `engines` nos
   `package.json`. *Origem:* criação do CI (2026-12-25).
@@ -69,10 +76,3 @@ do produto: é o que ficou para trás, anotado para não se perder.
   decidir, criar o workflow de deploy pronto e desligado (disparo manual mais a
   chave `DEPLOY_ENABLED`), com os segredos nos *Secrets* do GitHub.
   *Origem:* conversa sobre CI/CD (2026-12-25).
-
-## Verificar
-
-- [ ] **Opção `require_extra_approval_for_unattributed_changes` do ruleset**
-  (veio ligada). No primeiro PR, confira se o merge pede aprovação mesmo com o
-  CI verde. Se pedir, desmarque a opção no ruleset "Padrão de segurança 0.1".
-  *Origem:* proteção das branches (2026-12-25).
