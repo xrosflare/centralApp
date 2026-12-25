@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import type { User } from '../api/types'
 import { AuthContext, type AuthContextValue, type AuthState } from '../auth/context'
+import { ToastProvider } from '../toast/ToastProvider'
 
 /** Usuário de teste; troque só o que o teste precisa (`fakeUser({ role: 'admin' })`). */
 export function fakeUser(changes: Partial<User> = {}): User {
@@ -20,9 +21,10 @@ export function fakeUser(changes: Partial<User> = {}): User {
 }
 
 /**
- * Renderiza `ui` com uma sessão falsa e um roteador em memória: telas e guardas
- * de rota são testados sem a API. Por padrão login, logout etc. não fazem
- * nada; para conferir uma chamada, passe `auth: { logout: vi.fn() }`.
+ * Renderiza `ui` com uma sessão falsa, um roteador em memória e os avisos
+ * (toasts): telas e guardas de rota são testados sem a API. Por padrão login,
+ * logout etc. não fazem nada; para conferir uma chamada, passe
+ * `auth: { logout: vi.fn() }`.
  */
 export function renderWithAuth(
   ui: ReactNode,
@@ -33,12 +35,14 @@ export function renderWithAuth(
     login: async () => {},
     signup: async () => {},
     updateUser: () => {},
-    logout: () => {},
+    logout: async () => true,
     ...auth,
   }
   return render(
-    <AuthContext value={value}>
-      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
-    </AuthContext>,
+    <ToastProvider>
+      <AuthContext value={value}>
+        <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
+      </AuthContext>
+    </ToastProvider>,
   )
 }

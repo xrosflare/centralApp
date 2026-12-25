@@ -1,45 +1,57 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ApiError, authApi, onUnauthorized, tokenStorage } from '../api/client'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { authApi, onUnauthorized } from '../api/client'
 import type { LoginResponse, SignupData, User } from '../api/types'
+import { useToast } from '../toast/context'
+import { failure } from '../toast/failure'
 import { AuthContext, type AuthState } from './context'
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>(() =>
-    tokenStorage.get() ? { status: 'loading' } : { status: 'anonymous' },
-  )
+/** Onde o login antigo guardava o JWT. Hoje a sessão é um cookie HttpOnly. */
+export const LEGACY_TOKEN_KEY = 'central.token'
 
-  const logout = useCallback(() => {
-    tokenStorage.clear()
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const toast = useToast()
+  const [state, setState] = useState<AuthState>({ status: 'loading' })
+  // Lido pelos callbacks (nunca no render) para saber se havia sessão aberta.
+  const status = useRef(state.status)
+
+  useEffect(() => {
+    status.current = state.status
+  }, [state.status])
+
+  const end = useCallback(() => {
+    status.current = 'anonymous'
     setState({ status: 'anonymous' })
   }, [])
 
-  // Token recusado pela API em qualquer chamada: encerra a sessão.
+  // 401 com a sessão aberta: ela acabou no servidor (tempo sem uso, saiu em
+  // outra aba, usuário desativado). Várias chamadas juntas avisam uma vez só.
   useEffect(() => {
-    onUnauthorized(logout)
+    onUnauthorized(() => {
+      if (status.current !== 'authenticated') return
+      end()
+      toast.warning('Sua sessão terminou. Entre novamente.')
+    })
     return () => onUnauthorized(null)
-  }, [logout])
+  }, [end, toast])
 
-  // Ao abrir a página com um token salvo, confirma com a API quem é o usuário.
+  // Ao abrir a página, pergunta à API se o cookie de sessão ainda vale.
   useEffect(() => {
-    if (!tokenStorage.get()) return
+    localStorage.removeItem(LEGACY_TOKEN_KEY)
     let cancelled = false
-    authApi
-      .me()
-      .then((user) => {
+    authApi.me().then(
+      (user) => {
         if (!cancelled) setState({ status: 'authenticated', user })
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return
-        if (error instanceof ApiError && error.status === 401) tokenStorage.clear()
-        setState({ status: 'anonymous' })
-      })
+      },
+      () => {
+        if (!cancelled) setState({ status: 'anonymous' })
+      },
+    )
     return () => {
       cancelled = true
     }
   }, [])
 
-  const startSession = useCallback(({ accessToken, user }: LoginResponse) => {
-    tokenStorage.set(accessToken)
+  const startSession = useCallback(({ user }: LoginResponse) => {
     setState({ status: 'authenticated', user })
   }, [])
 
@@ -52,6 +64,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (data: SignupData) => startSession(await authApi.signup(data)),
     [startSession],
   )
+
+  // Só sai depois que a API encerra a sessão: se a chamada falhar, o cookie
+  // continua valendo, e fingir a saída deixaria a conta aberta neste navegador.
+  // Se a API demorar, o aviso âmbar "Saindo…" vira verde ou vermelho no fim.
+  const logout = useCallback(async () => {
+    try {
+      await toast.action(authApi.logout(), {
+        loading: 'Saindo…',
+        success: 'Você saiu da Central.',
+        error: failure('Não foi possível sair.'),
+      })
+    } catch {
+      return false
+    }
+    end()
+    return true
+  }, [end, toast])
 
   const updateUser = useCallback((user: User) => {
     setState((current) => (current.status === 'authenticated' ? { status: 'authenticated', user } : current))

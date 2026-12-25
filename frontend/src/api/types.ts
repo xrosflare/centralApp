@@ -67,9 +67,7 @@ export interface AuthOptions {
   signupEnabled: boolean
 }
 
+/** Login e cadastro: a sessão vem no cookie HttpOnly, não no corpo. */
 export interface LoginResponse {
-  accessToken: string
-  tokenType: 'Bearer'
-  expiresIn: number
   user: User
 }

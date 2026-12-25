@@ -39,7 +39,9 @@ tarefa só está pronta quando os testes novos passam junto com os antigos.
 - No backend os testes usam os globais do Vitest (`describe` e `vi` sem import).
   No frontend, importe de `vitest`.
 - No frontend, o Vitest desfaz `vi.spyOn` e `vi.stubGlobal` entre os testes, e
-  `src/test/setup.ts` desmonta o que foi renderizado e limpa o `localStorage`.
+  `src/test/setup.ts` desmonta o que foi renderizado, limpa o `localStorage` e
+  completa o `<dialog>`, que o jsdom não abre nem fecha (foco preso e Esc só
+  num navegador de verdade).
 
 ## O que testar em cada mudança
 
@@ -51,7 +53,7 @@ Teste o que a pessoa usuária ou quem chama a API percebe, não detalhes interno
 | --- | --- |
 | Schema Zod (`*.schemas.ts`) | `*.schemas.spec.ts`: aceita o válido; recusa o inválido com a mensagem em português; normaliza (trim, minúsculas); descarta campos que o corpo não pode escolher (`role`, `isActive`, `systemIds`). |
 | Regra de negócio em service | `*.service.spec.ts` com repositório falso (`vi.fn()`): caminho feliz, 404 quando `affected` é 0, 409 em conflito, e as proteções (ex.: o admin não remove o próprio acesso). |
-| Rota nova ou permissão | e2e em `test/`: 401 sem token, 403 para usuário comum em rota de admin, 400 com corpo inválido, sucesso para quem pode. |
+| Rota nova ou permissão | e2e em `test/`: 401 sem sessão, 403 para usuário comum em rota de admin, 400 com corpo inválido, sucesso para quem pode. |
 | Variável de ambiente | `config/env.spec.ts`: valor padrão, valor inválido e as travas de produção. |
 | Migration | rode o e2e: o `test/global-setup.ts` aplica as migrations antes. |
 
@@ -60,12 +62,21 @@ Teste o que a pessoa usuária ou quem chama a API percebe, não detalhes interno
 | Mudou | Teste |
 | --- | --- |
 | Função pura em `lib/` | `*.test.ts` com entradas e saídas, inclusive vazias e maliciosas (ex.: `lib/format.test.ts`). |
-| Chamada em `api/client.ts` | `api/client.test.ts` com `fetch` falso: URL, método, corpo, token e a mensagem de erro que a tela mostra. |
+| Chamada em `api/client.ts` | `api/client.test.ts` com `fetch` falso: URL, método, corpo, `credentials` e a mensagem de erro que a tela mostra. |
 | Componente ou página | `*.test.tsx` com a Testing Library: o que a pessoa vê e faz (papel, rótulo, texto), não classes CSS nem estado interno. Cliques e digitação com `userEvent.setup()` (ex.: `components/PasswordField.test.tsx`). |
-| Rota protegida ou tela que depende da sessão | `renderWithAuth` e `fakeUser` de `src/test/auth.tsx`: sessão falsa e roteador em memória (ex.: `auth/RequireAdmin.test.tsx`). |
+| Rota protegida ou tela que depende da sessão | `renderWithAuth` e `fakeUser` de `src/test/auth.tsx`: sessão falsa, roteador em memória e avisos (ex.: `auth/RequireAdmin.test.tsx`). |
+| Tela que avisa o resultado (toast) | procure o texto dentro de `getByRole('region', { name: 'Notificações' })` e confira a cor pelo `data-kind` do item (`success`, `warning`, `error`, `loading`) (ex.: `pages/admin/UsersAdminPage.test.tsx`). Em erro, confira a mensagem ao lado do campo e o aviso vermelho. |
+| Ação lenta (espera âmbar que vira verde ou vermelha) | `vi.useFakeTimers()` e avance `SLOW_ACTION_MS` com a resposta da API presa numa promessa; depois a solte e confira que é o mesmo item (ex.: `auth/AuthProvider.test.tsx`). |
 
-Telas que buscam dados não acessam a rede: troque o módulo com
-`vi.mock('../api/client', ...)` ou o `fetch` com `vi.stubGlobal`.
+Telas que buscam dados não acessam a rede: troque o `fetch` por uma API falsa
+com `stubApi` de `src/test/api.ts` (responde por `'POST /api/users'` e falha
+em chamada não prevista), ou o módulo com `vi.mock('../api/client', ...)`.
+Para simular uma API lenta, a rota do `stubApi` devolve uma promessa que o
+teste resolve quando quiser.
+
+O jsdom esconde elementos com o atributo `popover`, mas não sabe abri-los:
+por isso os avisos só recebem `popover` quando o navegador tem
+`showPopover`.
 
 ## Como escrever
 
@@ -79,6 +90,10 @@ Telas que buscam dados não acessam a rede: troque o módulo com
   vazio nem contagem fixa, e não apague nem altere o que já estava lá. Use as
   contas de desenvolvimento (`admin`/`admin` com `SEED_DEV_USERS=true`) só para
   entrar.
+- No e2e, a sessão é um cookie: pegue o `Set-Cookie` do login e mande no header
+  `Cookie` (o supertest fala http e não devolveria um cookie `Secure`). O login
+  aceita 5 tentativas por minuto por IP, e o e2e inteiro sai do mesmo IP:
+  reaproveite a sessão aberta no `beforeAll`.
 - Ao testar uma regra importante, confira que o teste falha quando ela quebra:
   estrague a linha, rode, desfaça.
 
@@ -109,12 +124,12 @@ máquinas do GitHub, sem servidor nem segredos:
 | Backend (lint, unitários, build) | `npm run lint`, `npm test` e `npm run build` no `backend/` |
 | Frontend (lint, testes, build) | o mesmo no `frontend/` |
 | Backend e2e (cadastro aberto / fechado) | `npm run test:e2e` contra o PostgreSQL do `database/`, uma vez com `SIGNUP_ENABLED=true` e outra com `false` |
-| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA e o 401 sem token |
+| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão e a proteção contra CSRF (POST do próprio site 204, de outra origem 403) |
 
 - Um PR só está pronto com todos os jobs verdes. Se o CI falhar, corrija na
   mesma branch e registre a lição em `aprendizado/`.
 - Ao mudar scripts, versão do Node, variáveis de ambiente ou o
   `docker-compose.yml`, confira se o `ci.yml` precisa acompanhar.
-- O CI usa valores descartáveis (banco local do job, `JWT_SECRET` de teste ou
-  gerado na hora). Segredos de verdade só entram quando houver deploy, nos
+- O CI usa valores descartáveis (banco local do job e contas de
+  desenvolvimento só no e2e). Segredos de verdade só entram quando houver deploy, nos
   *Secrets* do GitHub, nunca no repositório.

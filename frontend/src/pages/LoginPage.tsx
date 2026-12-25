@@ -6,6 +6,7 @@ import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { useToast } from '../toast/context'
 import styles from '../components/Form.module.css'
 
 export function LoginPage() {
@@ -13,6 +14,7 @@ export function LoginPage() {
   const { state, login } = useAuth()
   const location = useLocation()
   const options = useAuthOptions()
+  const toast = useToast()
   const [loginValue, setLoginValue] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -29,7 +31,10 @@ export function LoginPage() {
     try {
       await login(loginValue, password)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Não foi possível entrar. Tente de novo.')
+      const message = err instanceof ApiError ? err.message : 'Tente de novo.'
+      // Ao lado do formulário, para corrigir; e o aviso vermelho, para perceber.
+      setError(message)
+      toast.error('Não foi possível entrar.', { description: message })
       setPending(false)
     }
   }

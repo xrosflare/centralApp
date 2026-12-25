@@ -12,7 +12,8 @@ export interface AuthContextValue {
   signup: (data: SignupData) => Promise<void>
   /** Atualiza os dados do usuário logado (ex.: editou a própria conta na administração). */
   updateUser: (user: User) => void
-  logout: () => void
+  /** Encerra a sessão na API. `false` se não conseguiu (a sessão continua aberta). */
+  logout: () => Promise<boolean>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

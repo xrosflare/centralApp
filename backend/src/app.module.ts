@@ -1,19 +1,17 @@
 import { Module } from '@nestjs/common';
-import { AuthenticationModule, type Duration } from '@nestjs/authentication';
+import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import './auth/authentication.types.js';
+import { SESSION_COOKIE } from './auth/session-auth.provider.js';
 import { validateEnv, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/database.options.js';
 import { HealthController } from './health/health.controller.js';
 import { RateLimitModule } from './security/rate-limit.module.js';
 import { SystemsModule } from './systems/systems.module.js';
 import { UsersModule } from './users/users.module.js';
-
-/** Identifica os tokens emitidos pela Central (útil quando outros sistemas forem validá-los). */
-const TOKEN_ISSUER = 'central-app';
 
 @Module({
   imports: [
@@ -43,14 +41,17 @@ const TOKEN_ISSUER = 'central-app';
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
-        accessToken: {
-          key: config.get('JWT_SECRET', { infer: true }),
-          ttl: config.get('JWT_TTL', { infer: true }) as Duration,
-          issuer: TOKEN_ISSUER,
-          audience: TOKEN_ISSUER,
+        // Sessão no servidor, em cookie HttpOnly: sair encerra na hora, e ela
+        // também acaba depois de SESSION_IDLE_TTL sem uso ou de
+        // SESSION_ABSOLUTE_TTL desde o login. As sessões ficam no PostgreSQL
+        // (TypeOrmSessionStore).
+        session: {
+          cookieName: SESSION_COOKIE,
+          idleTtl: config.get('SESSION_IDLE_TTL', { infer: true }),
+          absoluteTtl: config.get('SESSION_ABSOLUTE_TTL', { infer: true }),
+          // Páginas de outra origem que podem usar o cookie (as mesmas do CORS).
+          trustedOrigins: config.get('CORS_ORIGINS', { infer: true }),
         },
-        // API apenas com access token: ao expirar, o usuário faz login de novo.
-        refreshToken: false,
       }),
     }),
     AuthorizationModule.forRoot(),

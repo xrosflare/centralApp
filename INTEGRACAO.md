@@ -2,7 +2,8 @@
 
 > **Status: planejado.** Hoje a Central é só o portal: lista os sistemas
 > liberados para o usuário e abre a URL de cada um. O login único descrito aqui
-> ainda não existe. A seção [O que falta na Central](#o-que-falta-na-central)
+> ainda não existe; o primeiro passo (sessão revogável no servidor, em cookie)
+> já está pronto. A seção [O que falta na Central](#o-que-falta-na-central)
 > diz o que construir. Este arquivo é o contrato entre a Central e as
 > aplicações apontadas por ela: uma mudança aqui vale para as duas pontas.
 
@@ -30,8 +31,8 @@ Os sistemas do tipo link continuam funcionando sem mudança nenhuma.
 4. **Protocolo padrão:** OpenID Connect (fluxo *authorization code* com PKCE)
    e OpenID Connect Back-Channel Logout. Nada de formato próprio, token na URL
    ou segredo compartilhado.
-5. **A aplicação nunca recebe o `JWT_SECRET` da Central.** Ela confere os
-   tokens pela chave pública da Central (JWKS) e não consegue emitir tokens em
+5. **A aplicação nunca recebe segredo nem chave privada da Central.** Ela
+   confere os tokens pela chave pública da Central (JWKS) e não consegue emitir tokens em
    nome dela.
 
 ## Como funciona
@@ -196,8 +197,8 @@ própria rede. Só as portas publicadas no computador precisam ser únicas.
 | Volume do banco | `centralapp_pgdata` | `<app>_pgdata` |
 | Rede do Docker | `centralapp_default` | `<app>_default` |
 | Banco e usuário do PostgreSQL | `central_app` / `central` | `<app>` / `<app>` |
-| Chaves no `localStorage` | `central.token`, `central.theme` | prefixo `<app>.` |
-| Cookie de sessão (planejado) | `__Host-central_sid` | `__Host-<app>_sid` |
+| Chaves no `localStorage` | `central.theme` (o `central.token` do login antigo é apagado ao abrir) | prefixo `<app>.` |
+| Cookie de sessão | `__Host-central_sid` | `__Host-<app>_sid` |
 
 ### Ao criar uma aplicação
 
@@ -231,15 +232,14 @@ própria rede. Só as portas publicadas no computador precisam ser únicas.
 
 Ordem sugerida. Cada passo vem com testes, como pede o [TESTES.md](TESTES.md):
 
-1. **Sessão revogável.** Hoje o login devolve um JWT de 8 horas guardado no
-   `localStorage`, e "Sair" só apaga o token no navegador: o token continua
-   valendo até expirar. A troca é por uma sessão no servidor, em cookie
-   `HttpOnly` chamado `__Host-central_sid` (sessões do `@nestjs/authentication`,
-   com store no PostgreSQL), e uma rota de saída que encerra a sessão. O cookie também é necessário porque
-   o `/authorize` é uma navegação do navegador, que não leva o token do
-   `localStorage`.
+1. **Sessão revogável (pronto).** A sessão fica no servidor (sessões do
+   `@nestjs/authentication`, tabela `sessions` no PostgreSQL), no cookie
+   `HttpOnly` `__Host-central_sid`. `POST /api/auth/logout` a encerra na hora,
+   e ela também acaba depois de `SESSION_IDLE_TTL` sem uso ou de
+   `SESSION_ABSOLUTE_TTL` desde o login. É esse cookie que o `/authorize` vai
+   ler, porque ele é uma navegação do navegador.
 2. **Chaves de assinatura assimétricas** (ES256 ou RS256), publicadas num JWKS
-   e com rotação. O `JWT_SECRET` continua sendo só da Central.
+   e com rotação. A chave privada fica só na Central.
 3. **Provedor OpenID Connect:** discovery
    (`/.well-known/openid-configuration`), `authorize`, `token`, `jwks`,
    `userinfo`, `end_session` e back-channel logout. Usar uma biblioteca de

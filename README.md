@@ -87,20 +87,20 @@ arquivos `.env` nunca vão para o git.
 | `frontend/.env.example` | Só se a API ficar em outro domínio (`VITE_API_URL`) |
 
 A API valida as variáveis ao iniciar e não sobe se faltar alguma obrigatória,
-como `JWT_SECRET` (mínimo de 32 caracteres). Para gerar um segredo:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
-```
+como as do banco (`DB_USER`, `DB_PASSWORD`, `DB_NAME`). Não há segredo de login
+para gerar: a sessão é um valor aleatório num cookie, e o banco guarda só o
+hash dele. Os prazos da sessão ficam em `SESSION_IDLE_TTL` (tempo sem uso,
+padrão 2h) e `SESSION_ABSOLUTE_TTL` (validade máxima, padrão 12h).
 
 ## Produção
 
 Com `NODE_ENV=production` (o padrão do `docker-compose.yml` quando o `.env` não
-define outro valor), a API **se recusa a iniciar** se `SEED_DEV_USERS=true` ou se
-`JWT_SECRET` for o segredo de exemplo, que é público. Antes de publicar:
+define outro valor), a API **se recusa a iniciar** se `SEED_DEV_USERS=true`.
+Antes de publicar:
 
 - [ ] `NODE_ENV=production` e `SEED_DEV_USERS=false`;
-- [ ] `JWT_SECRET` gerado com o comando acima;
+- [ ] site em `https`: o cookie de sessão é `Secure`, e fora do `localhost` o
+  navegador só o aceita em `https`;
 - [ ] `DB_PASSWORD` longa e aleatória, antes de o banco ser criado;
 - [ ] `ADMIN_EMAIL` e `ADMIN_PASSWORD`: o primeiro administrador, criado só
   quando o banco não tem nenhum usuário;
@@ -114,16 +114,19 @@ API.
 
 ## API
 
-Todas as rotas ficam sob `/api` e exigem `Authorization: Bearer <token>`,
-exceto as marcadas como públicas. Exemplos prontos em
-[`backend/requests.http`](backend/requests.http).
+Todas as rotas ficam sob `/api` e exigem a sessão, exceto as marcadas como
+públicas. O login devolve a sessão no cookie `__Host-central_sid` (`HttpOnly`,
+`Secure`, `SameSite=Lax`), que o navegador manda sozinho nas chamadas
+seguintes; a API não aceita token no header `Authorization`. Exemplos prontos
+em [`backend/requests.http`](backend/requests.http).
 
 | Método | Rota                 | Acesso     | Descrição                                     |
 | ------ | -------------------- | ---------- | --------------------------------------------- |
 | GET    | `/health`            | público    | Saúde da API e do banco                       |
 | GET    | `/auth/options`      | público    | Se o cadastro está aberto (`signupEnabled`)   |
-| POST   | `/auth/signup`       | público    | Cria conta comum (`name`, `username`, `email`, `password`) e devolve o token; só com `SIGNUP_ENABLED=true` |
-| POST   | `/auth/login`        | público    | Login com `login` (usuário ou e-mail) e `password`; devolve `accessToken` e o usuário |
+| POST   | `/auth/signup`       | público    | Cria conta comum (`name`, `username`, `email`, `password`) e já abre a sessão; só com `SIGNUP_ENABLED=true` |
+| POST   | `/auth/login`        | público    | Login com `login` (usuário ou e-mail) e `password`; abre a sessão no cookie e devolve `{ user }` |
+| POST   | `/auth/logout`       | público    | Encerra a sessão deste navegador na hora (204, mesmo sem sessão) |
 | GET    | `/auth/me`           | logado     | Dados do usuário logado                       |
 | GET    | `/systems/mine`      | logado     | Sistemas ativos que o usuário pode acessar    |
 | GET    | `/systems`           | admin      | Todos os sistemas (inclusive inativos)        |
@@ -148,9 +151,15 @@ usuários veem apenas os sistemas vinculados a eles.
   usuário inativo recebem a mesma resposta, no mesmo tempo.
 - Senhas cadastradas pela API exigem 8+ caracteres, com letra e número. Só as
   contas de desenvolvimento fogem da regra, e elas são proibidas em produção.
-- **JWT** assinado com `JWT_SECRET` (mínimo de 32 caracteres), com validade em
-  `JWT_TTL`, `issuer` e `audience`. O usuário é recarregado do banco a cada
-  requisição: desativar ou excluir alguém vale na hora.
+- **Sessão no servidor** (tabela `sessions` do PostgreSQL), num cookie
+  `HttpOnly` que o JavaScript da página não lê. O banco guarda só o hash do
+  valor do cookie. "Sair" apaga a sessão na hora, e ela também acaba depois de
+  `SESSION_IDLE_TTL` sem uso ou de `SESSION_ABSOLUTE_TTL` desde o login. O
+  usuário é recarregado do banco a cada requisição: desativar ou excluir
+  alguém encerra a sessão dele na hora.
+- Proteção contra CSRF: POST, PUT, PATCH e DELETE vindos de página de outra
+  origem são recusados (403), assim como o login enviado por ela. Origens
+  extras confiáveis são as de `CORS_ORIGINS`.
 - Autorização por política (`@nestjs/authorization`): toda rota precisa
   declarar quem pode acessá-la, e o que não declara é negado.
 - Rate limit: 5 tentativas de login por minuto por IP, 10 cadastros por hora
@@ -162,8 +171,8 @@ usuários veem apenas os sistemas vinculados a eles.
   validação de toda entrada com Zod e URLs de sistemas limitadas a http/https.
 - O administrador não consegue excluir, desativar ou rebaixar a si mesmo.
 - Variáveis de ambiente validadas na inicialização: a API não sobe com
-  configuração faltando, nem em produção com segredo de exemplo ou contas de
-  desenvolvimento ligadas.
+  configuração faltando, nem em produção com as contas de desenvolvimento
+  ligadas.
 
 ## Integração de aplicações (planejado)
 

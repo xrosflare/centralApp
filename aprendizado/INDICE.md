@@ -13,6 +13,9 @@ Nenhuma lição ainda.
 - [Classe inexistente no CSS Module](frontend-css-modules-classe-inexistente.md): `styles.x` sem a classe no `.module.css` vira `undefined` sem aviso; confira a classe ao usar, renomear ou apagar.
 - [Largura em % quebrou a barra de busca](frontend-css-largura-percentual.md): em barra flex com quebra, use largura em `rem` com `max-width: 100%`, não porcentagem.
 - [Olho nativo de senha no Edge](frontend-edge-olho-nativo-senha.md): campo de senha usa o `PasswordField`, que esconde o `::-ms-reveal`; confira telas novas no Edge.
+- [O jsdom não abre `<dialog>`](frontend-jsdom-dialog.md): testes que abrem diálogo dependem do polyfill do `test/setup.ts`; foco preso e Esc só no navegador.
+- [O jsdom esconde `popover`](frontend-jsdom-popover.md): o jsdom fecha `[popover]` com `display: none` mas não tem `showPopover`; ponha o atributo só quando o navegador sabe abrir.
+- [Espaço dentro do texto oculto](frontend-nome-acessivel-espaco.md): em `Editar <span visually-hidden>nome</span>`, o espaço fica fora do `span`.
 - [Iniciais com pontuação](frontend-iniciais-com-pontuacao.md): funções sobre nomes digitados são testadas com pontuação, acentos, uma palavra só e texto vazio.
 
 ## Testes e banco
@@ -24,4 +27,6 @@ Nenhuma lição ativa.
 - [`git mv` entrou no commit errado](git-mv-entra-no-commit-seguinte.md): antes de cada commit, `git diff --cached --stat` e só os arquivos da etapa.
 - [Conflito ao testar commit antigo com stash](git-testar-commit-antigo-sem-stash.md): teste outro commit numa `git worktree`, sem mexer na árvore de trabalho; junção de `node_modules` sai com `rmdir`, nunca `rm -rf`.
 - [`sed` mudou a interface errada](ferramentas-sed-em-codigo.md): em TypeScript, edite com substituição exata e contexto único, e veja o `git diff` antes de seguir.
+- [Python gravou CRLF no Windows](ferramentas-python-crlf-no-windows.md): script Python grava com `newline='\n'`; confira com `git ls-files --eol`.
+- [O Git Bash troca `/J` por caminho](ferramentas-git-bash-converte-barras.md): opções com barra e caminhos de Linux para programas do Windows ou Docker vão com `MSYS_NO_PATHCONV=1`; em pasta temporária, `npx --no-install`.
 - [Capturas de tela na raiz do repositório](ferramentas-arquivos-de-verificacao-no-repo.md): roteiros de verificação gravam fora do repositório; rode `git status` depois deles.

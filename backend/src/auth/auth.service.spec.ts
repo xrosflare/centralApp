@@ -39,10 +39,9 @@ function setup(
     hash: vi.fn().mockResolvedValue('novo-hash'),
     needsRehash: vi.fn().mockReturnValue(false),
   };
-  const tokens = {
-    issue: vi
-      .fn()
-      .mockResolvedValue({ accessToken: 'jwt-assinado', expiresIn: 28800 }),
+  const signIn = {
+    signIn: vi.fn().mockResolvedValue({ cookie: '__Host-central_sid=x' }),
+    signOut: vi.fn().mockResolvedValue(true),
   };
   const config = {
     get: vi.fn((key: string) =>
@@ -52,25 +51,25 @@ function setup(
   const service = new AuthService(
     users as never,
     passwordHasher as never,
-    tokens as never,
+    signIn as never,
     config as never,
   );
-  return { service, users, passwordHasher, tokens };
+  return { service, users, passwordHasher, signIn };
 }
 
 describe('AuthService.login', () => {
   it('verifica um hash mesmo quando o login não existe (sem vazar quais logins existem)', async () => {
-    const { service, passwordHasher, tokens } = setup(null, false);
+    const { service, passwordHasher, signIn } = setup(null, false);
 
     await expect(
       service.login('ninguem@example.com', 'qualquer'),
     ).rejects.toThrow(new UnauthorizedException(INVALID_CREDENTIALS));
     expect(passwordHasher.verify).toHaveBeenCalledWith('qualquer', undefined);
-    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(signIn.signIn).not.toHaveBeenCalled();
   });
 
   it('recusa senha errada com a mesma mensagem', async () => {
-    const { service, tokens } = setup(
+    const { service, signIn } = setup(
       { user: ana, passwordHash: 'hash' },
       false,
     );
@@ -78,12 +77,12 @@ describe('AuthService.login', () => {
     await expect(service.login(ana.email, 'errada')).rejects.toThrow(
       INVALID_CREDENTIALS,
     );
-    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(signIn.signIn).not.toHaveBeenCalled();
   });
 
   it('recusa usuário inativo mesmo com a senha certa', async () => {
     const inactive = { ...anaData, isActive: false } as User;
-    const { service, tokens } = setup(
+    const { service, signIn } = setup(
       { user: inactive, passwordHash: 'hash' },
       true,
     );
@@ -91,23 +90,24 @@ describe('AuthService.login', () => {
     await expect(service.login(ana.email, 'certa')).rejects.toThrow(
       INVALID_CREDENTIALS,
     );
-    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(signIn.signIn).not.toHaveBeenCalled();
   });
 
-  it('emite o token e devolve o usuário sem o hash da senha', async () => {
-    const { service, tokens } = setup(
+  it('abre a sessão no cookie e devolve só o usuário, sem o hash da senha', async () => {
+    const { service, signIn } = setup(
       { user: ana, passwordHash: 'hash' },
       true,
     );
 
     const result = await service.login(ana.email, 'certa');
 
-    expect(tokens.issue).toHaveBeenCalledWith(ana.id, { method: 'password' });
-    expect(result).toMatchObject({
-      accessToken: 'jwt-assinado',
-      tokenType: 'Bearer',
-      expiresIn: 28800,
-      user: { id: ana.id, email: ana.email, role: 'user' },
+    expect(signIn.signIn).toHaveBeenCalledWith(ana.id, { method: 'password' });
+    expect(result).toEqual({
+      user: expect.objectContaining({
+        id: ana.id,
+        email: ana.email,
+        role: 'user',
+      }),
     });
     expect(result.user).not.toHaveProperty('passwordHash');
   });
@@ -134,17 +134,17 @@ describe('AuthService.signup', () => {
   };
 
   it('recusa com 403 quando o cadastro está desativado', async () => {
-    const { service, users, tokens } = setup(null, false);
+    const { service, users, signIn } = setup(null, false);
 
     await expect(service.signup(dto)).rejects.toThrow(
       new ForbiddenException(SIGNUP_DISABLED),
     );
     expect(users.create).not.toHaveBeenCalled();
-    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(signIn.signIn).not.toHaveBeenCalled();
   });
 
-  it('cria sempre um usuário comum e ativo, e já devolve o token', async () => {
-    const { service, users, tokens } = setup(null, false, {
+  it('cria sempre um usuário comum e ativo, e já abre a sessão', async () => {
+    const { service, users, signIn } = setup(null, false, {
       signupEnabled: true,
     });
 
@@ -155,16 +155,18 @@ describe('AuthService.signup', () => {
       role: 'user',
       isActive: true,
     });
-    expect(tokens.issue).toHaveBeenCalledWith(ana.id, { method: 'password' });
-    expect(result).toMatchObject({
-      accessToken: 'jwt-assinado',
-      tokenType: 'Bearer',
-      user: { id: ana.id, username: 'ana', role: 'user' },
+    expect(signIn.signIn).toHaveBeenCalledWith(ana.id, { method: 'password' });
+    expect(result).toEqual({
+      user: expect.objectContaining({
+        id: ana.id,
+        username: 'ana',
+        role: 'user',
+      }),
     });
   });
 
-  it('não emite token quando o usuário ou e-mail já existe', async () => {
-    const { service, users, tokens } = setup(null, false, {
+  it('não abre sessão quando o usuário ou e-mail já existe', async () => {
+    const { service, users, signIn } = setup(null, false, {
       signupEnabled: true,
     });
     users.create.mockRejectedValue(
@@ -172,7 +174,24 @@ describe('AuthService.signup', () => {
     );
 
     await expect(service.signup(dto)).rejects.toThrow(ConflictException);
-    expect(tokens.issue).not.toHaveBeenCalled();
+    expect(signIn.signIn).not.toHaveBeenCalled();
+  });
+});
+
+describe('AuthService.logout', () => {
+  it('encerra a sessão deste navegador', async () => {
+    const { service, signIn } = setup(null, false);
+
+    await service.logout();
+
+    expect(signIn.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('não falha quando o navegador já estava sem sessão', async () => {
+    const { service, signIn } = setup(null, false);
+    signIn.signOut.mockResolvedValue(false);
+
+    await expect(service.logout()).resolves.toBeUndefined();
   });
 });
 

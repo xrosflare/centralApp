@@ -19,7 +19,6 @@ export function SystemsAdminPage() {
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<System | 'new' | null>(null)
-  const [flash, setFlash] = useState<string | null>(null)
 
   /** Quantos usuários têm cada sistema liberado. */
   const access = useMemo(() => {
@@ -40,7 +39,7 @@ export function SystemsAdminPage() {
     )
   }, [state, query])
 
-  function handleSaved(system: System, created: boolean) {
+  function handleSaved(system: System) {
     update((data) => ({
       ...data,
       systems: upsert(data.systems, system),
@@ -50,7 +49,6 @@ export function SystemsAdminPage() {
         systems: user.systems.map((current) => (current.id === system.id ? { ...current, name: system.name } : current)),
       })),
     }))
-    setFlash(created ? `Sistema “${system.name}” criado.` : `Alterações em “${system.name}” salvas.`)
   }
 
   function handleDeleted(system: System) {
@@ -61,7 +59,6 @@ export function SystemsAdminPage() {
         systems: user.systems.filter((current) => current.id !== system.id),
       })),
     }))
-    setFlash(`Sistema “${system.name}” excluído.`)
   }
 
   return (
@@ -101,8 +98,6 @@ export function SystemsAdminPage() {
           </button>
         </div>
       </div>
-
-      <div role="status">{flash && <p className={styles.flash}>{flash}</p>}</div>
 
       {state.status === 'loading' && <p className={styles.status}>Carregando sistemas…</p>}
 
@@ -193,7 +188,8 @@ export function SystemsAdminPage() {
                           className={`${styles.button} ${styles.secondary} ${styles.small}`}
                           onClick={() => setEditing(system)}
                         >
-                          Editar<span className="visually-hidden"> {system.name}</span>
+                          Editar{' '}
+                          <span className="visually-hidden">{system.name}</span>
                         </button>
                       </td>
                     </tr>
