@@ -1,0 +1,15 @@
+.wordmark {
+  display: block;
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+.small {
+  font-size: var(--text-md);
+}
+
+.large {
+  font-size: clamp(3rem, 8vw, 6.25rem);
+}
