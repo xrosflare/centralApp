@@ -48,8 +48,8 @@
 
 .toggle[aria-checked='true'] .knob {
   translate: 0.9375rem -50%;
-  background: var(--signal);
-  box-shadow: 0 0 0 3px var(--signal-glow);
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-glow);
 }
 
 /* Em telas estreitas fica só a chave; o texto segue disponível para leitores de tela. */

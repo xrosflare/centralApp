@@ -1,5 +1,5 @@
 /* Avisos no canto inferior direito, na mesma carcaça escura do cabeçalho.
-   A lâmpada diz o tipo: âmbar acesa (feito), vermelha (erro), apagada (aviso). */
+   A lâmpada diz o tipo: verde acesa (feito), vermelha (erro), apagada (aviso). */
 .viewport {
   position: fixed;
   right: clamp(1rem, 3vw, 1.5rem);
@@ -43,9 +43,9 @@
 }
 
 .toast[data-kind='success'] .lamp {
-  border-color: var(--signal);
-  background: var(--signal);
-  box-shadow: 0 0 6px var(--signal-glow);
+  border-color: var(--ok);
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok-glow);
 }
 
 .toast[data-kind='error'] .lamp {

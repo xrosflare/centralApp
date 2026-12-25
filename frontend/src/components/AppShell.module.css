@@ -23,7 +23,7 @@
   outline-color: var(--on-chrome);
 }
 
-/* Navegação: a seção atual ganha a lâmpada âmbar embaixo. */
+/* Navegação: a seção atual ganha a luz verde embaixo. */
 .nav {
   display: flex;
   flex: 1;
@@ -54,7 +54,8 @@
   left: 0.75rem;
   height: 2px;
   border-radius: 1px;
-  background: var(--signal);
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok-glow);
 }
 
 .account {
@@ -98,7 +99,7 @@
 }
 
 /* Atividade da API: só aparece se a espera passar de 300 ms, para não piscar
-   a cada chamada rápida. Âmbar porque é estado ativo, como a navegação. */
+   a cada chamada rápida. Âmbar porque esperar a API pede atenção. */
 .activity {
   position: absolute;
   right: 0;
@@ -117,8 +118,8 @@
   bottom: 0;
   left: 0;
   width: 35%;
-  background: var(--signal);
-  box-shadow: 0 0 6px var(--signal-glow);
+  background: var(--attention);
+  box-shadow: 0 0 6px var(--attention-glow);
   animation: activity-sweep 1.1s ease-in-out infinite;
 }
 

@@ -1,5 +1,5 @@
 :root {
-  /* Paleta: painel de comutação em aço claro, tinta azul-marinho e lâmpada âmbar. */
+  /* Paleta: painel de comutação em aço claro e tinta azul-marinho, com luzes de status. */
   --steel: #e8edf1;
   --panel: #f8fafb;
   --panel-hover: #ffffff;
@@ -13,8 +13,16 @@
   --on-chrome: #e8edf1;
   /* Erro sobre a carcaça escura (avisos): claro o bastante para o contraste. */
   --danger-on-chrome: #ff9d91;
-  --signal: #f0b400;
-  --signal-glow: rgb(240 180 0 / 0.45);
+  /* Luzes de status, iguais em todo lugar: verde neon = tudo certo (sucesso,
+     ativo, selecionado, ligado); âmbar = atenção ou instabilidade (espera,
+     sessão encerrada); vermelho (--danger) = erro. */
+  --ok: #39ff88;
+  --ok-glow: rgb(57 255 136 / 0.5);
+  /* O mesmo verde para marcas sobre a superfície clara (aros, sublinhados),
+     onde o neon puro some. */
+  --ok-mark: #12a150;
+  --attention: #f0b400;
+  --attention-glow: rgb(240 180 0 / 0.45);
   --danger: #a3241c;
   --danger-bg: #fbecea;
   /* Diálogos: o que fica atrás escurece e o diálogo flutua. */
@@ -43,7 +51,7 @@
 }
 
 /* Modo escuro: o mesmo painel com a luz da sala apagada. O aço vira azul-noite,
-   a tinta clareia e a lâmpada âmbar continua a mesma. */
+   a tinta clareia e as luzes de status continuam as mesmas. */
 :root[data-theme='dark'] {
   --steel: #0e1826;
   --panel: #152234;
@@ -55,7 +63,9 @@
   --chrome: #08101b;
   --chrome-edge: #22324a;
   --on-chrome: #e4eaf0;
-  --signal-glow: rgb(240 180 0 / 0.35);
+  --ok-glow: rgb(57 255 136 / 0.4);
+  --ok-mark: #39ff88;
+  --attention-glow: rgb(240 180 0 / 0.35);
   --danger: #ff9d91;
   --danger-bg: #3a1d1c;
   --backdrop: rgb(2 6 12 / 0.7);

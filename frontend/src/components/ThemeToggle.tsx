@@ -3,7 +3,7 @@ import styles from './ThemeToggle.module.css'
 
 /**
  * Interruptor do modo escuro, no vocabulário do painel: ligado, a chave vai
- * para a direita e a lâmpada âmbar acende. Herda a cor do lugar onde está
+ * para a direita e a luz verde acende. Herda a cor do lugar onde está
  * (cabeçalho escuro ou fundo da página).
  */
 export function ThemeToggle() {
