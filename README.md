@@ -165,6 +165,15 @@ usuários veem apenas os sistemas vinculados a eles.
   configuração faltando, nem em produção com segredo de exemplo ou contas de
   desenvolvimento ligadas.
 
+## Integração de aplicações (planejado)
+
+Além de portal, a Central vai ser o login único das outras aplicações: uma
+aplicação integrada não tem login próprio, entra pela Central (OpenID Connect)
+e sai junto quando a sessão da Central acaba, em qualquer das duas pontas.
+Sistemas que só abrem um link continuam funcionando como hoje. O contrato, com
+o que cada aplicação precisa ter e o que falta construir na Central, está em
+[INTEGRACAO.md](INTEGRACAO.md).
+
 ## Banco de dados
 
 O schema muda apenas por migrations (o `synchronize` do TypeORM fica desligado).

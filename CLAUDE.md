@@ -108,6 +108,20 @@ tocar no que vai mudar. Só o índice fica sempre no contexto:
   papel, status ou sistemas. O front pergunta em `GET /api/auth/options` se
   mostra o botão.
 
+## Integração de aplicações (login único)
+
+A Central também vai ser o login das outras aplicações do autor: elas não têm
+login próprio, entram pela Central e saem junto quando a sessão dela acaba. O
+contrato está em [INTEGRACAO.md](INTEGRACAO.md). Ele ainda está **planejado,
+sem implementação**.
+
+- Ao mexer em login, sessão, tokens ou cadastro de sistemas, leia o contrato
+  antes e não o quebre. Se precisar mudá-lo, atualize o `INTEGRACAO.md` no
+  mesmo PR.
+- Ao criar uma aplicação que será apontada pela Central, siga a seção "O que
+  cada aplicação integrada precisa ter".
+- Sistemas do tipo link, que só abrem a URL, continuam funcionando como hoje.
+
 ## Variáveis de ambiente
 
 Ao criar ou mudar uma variável, atualize **todos** estes lugares:
