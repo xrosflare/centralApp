@@ -14,6 +14,7 @@ Nenhuma lição ainda.
 - [Largura em % quebrou a barra de busca](frontend-css-largura-percentual.md): em barra flex com quebra, use largura em `rem` com `max-width: 100%`, não porcentagem.
 - [Olho nativo de senha no Edge](frontend-edge-olho-nativo-senha.md): campo de senha usa o `PasswordField`, que esconde o `::-ms-reveal`; confira telas novas no Edge.
 - [O jsdom não abre `<dialog>`](frontend-jsdom-dialog.md): testes que abrem diálogo dependem do polyfill do `test/setup.ts`; foco preso e Esc só no navegador.
+- [O jsdom esconde `popover`](frontend-jsdom-popover.md): o jsdom fecha `[popover]` com `display: none` mas não tem `showPopover`; ponha o atributo só quando o navegador sabe abrir.
 - [Espaço dentro do texto oculto](frontend-nome-acessivel-espaco.md): em `Editar <span visually-hidden>nome</span>`, o espaço fica fora do `span`.
 - [Iniciais com pontuação](frontend-iniciais-com-pontuacao.md): funções sobre nomes digitados são testadas com pontuação, acentos, uma palavra só e texto vazio.
 
