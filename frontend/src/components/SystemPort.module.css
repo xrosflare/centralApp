@@ -20,7 +20,7 @@
 }
 
 a.port:hover {
-  background: #fff;
+  background: var(--panel-hover);
 }
 
 a.port:focus-visible {

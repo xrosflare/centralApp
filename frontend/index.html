@@ -6,6 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#13233A" />
     <title>Central</title>
+    <script>
+      // Aplica o tema antes da primeira pintura, para o modo escuro não piscar
+      // claro ao abrir. Mesma regra de src/theme/useTheme.ts: a escolha salva
+      // vale; sem ela, segue o sistema operacional.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem('central.theme')
+        } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+        if (theme === 'dark') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#08101B')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

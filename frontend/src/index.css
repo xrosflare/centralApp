@@ -2,14 +2,20 @@
   /* Paleta: painel de comutação em aço claro, tinta azul-marinho e lâmpada âmbar. */
   --steel: #e8edf1;
   --panel: #f8fafb;
+  --panel-hover: #ffffff;
   --ink: #13233a;
   --ink-soft: #24385a;
   --muted: #5a6a7d;
   --line: #c3ced8;
+  /* Carcaça do painel (cabeçalho, lado da marca): escura nos dois temas. */
+  --chrome: #13233a;
+  --chrome-edge: transparent;
+  --on-chrome: #e8edf1;
   --signal: #f0b400;
   --signal-glow: rgb(240 180 0 / 0.45);
   --danger: #a3241c;
   --danger-bg: #fbecea;
+  color-scheme: light;
 
   /* Escala tipográfica modular (razão 1,25 sobre 16px). */
   --text-sm: 0.8125rem;
@@ -29,6 +35,25 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Modo escuro: o mesmo painel com a luz da sala apagada. O aço vira azul-noite,
+   a tinta clareia e a lâmpada âmbar continua a mesma. */
+:root[data-theme='dark'] {
+  --steel: #0e1826;
+  --panel: #152234;
+  --panel-hover: #1b2b41;
+  --ink: #e4eaf0;
+  --ink-soft: #c3cedb;
+  --muted: #95a6b8;
+  --line: #2a3b52;
+  --chrome: #08101b;
+  --chrome-edge: #22324a;
+  --on-chrome: #e4eaf0;
+  --signal-glow: rgb(240 180 0 / 0.35);
+  --danger: #ff9d91;
+  --danger-bg: #3a1d1c;
+  color-scheme: dark;
 }
 
 *,

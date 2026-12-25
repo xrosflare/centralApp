@@ -3,6 +3,7 @@ import { ApiError, systemsApi } from '../api/client'
 import type { System } from '../api/types'
 import { useAuth } from '../auth/context'
 import { SystemPort, SystemPortPlaceholder } from '../components/SystemPort'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Wordmark } from '../components/Wordmark'
 import styles from './HomePage.module.css'
 
@@ -71,6 +72,7 @@ export function HomePage() {
       <header className={styles.header}>
         <Wordmark />
         <div className={styles.account}>
+          <ThemeToggle />
           <div className={styles.identity}>
             <span className={styles.userName}>{user.name}</span>
             {isAdmin && <span className={styles.role}>Administrador</span>}
