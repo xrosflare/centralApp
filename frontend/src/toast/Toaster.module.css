@@ -1,11 +1,25 @@
-/* Avisos no canto inferior direito, na mesma carcaça escura do cabeçalho.
-   A lâmpada diz o tipo: verde acesa (feito), vermelha (erro), apagada (aviso). */
+/* Avisos no canto superior direito, logo abaixo do cabeçalho (o AppShell
+   publica a borda dele em --header-bottom), na mesma carcaça escura.
+   A lâmpada diz o resultado: verde (deu certo), âmbar (atenção ou espera),
+   vermelha (erro). */
 .viewport {
   position: fixed;
+  top: calc(var(--header-bottom, 0px) + 0.75rem);
   right: clamp(1rem, 3vw, 1.5rem);
-  bottom: clamp(1rem, 3vw, 1.5rem);
   z-index: 100;
   width: min(24rem, calc(100vw - 2rem));
+}
+
+/* Desfaz o estilo padrão de popover do navegador (centralizado, com borda e fundo). */
+.viewport[popover] {
+  inset: calc(var(--header-bottom, 0px) + 0.75rem) clamp(1rem, 3vw, 1.5rem) auto auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 
 .list {
@@ -17,40 +31,59 @@
 }
 
 .toast {
+  --tone: color-mix(in srgb, var(--on-chrome) 45%, transparent);
+  --tone-glow: transparent;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: start;
   gap: 0.75rem;
   padding: 0.75rem 0.5rem 0.75rem 1rem;
-  border: 1px solid var(--chrome-edge);
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--chrome-edge));
   border-radius: var(--radius-lg);
   background: var(--chrome);
   color: var(--on-chrome);
   box-shadow: var(--shadow-overlay);
-  animation: toast-in 180ms ease-out;
+  transition: border-color 300ms ease-out;
+  animation: toast-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast[data-kind='success'] {
+  --tone: var(--ok);
+  --tone-glow: var(--ok-glow);
+}
+
+.toast[data-kind='warning'],
+.toast[data-kind='loading'] {
+  --tone: var(--attention);
+  --tone-glow: var(--attention-glow);
 }
 
 .toast[data-kind='error'] {
-  border-color: var(--danger-on-chrome);
+  --tone: var(--danger-on-chrome);
+  --tone-glow: color-mix(in srgb, var(--danger-on-chrome) 45%, transparent);
 }
 
+/* Chega deslizando da direita e passa um pouco do ponto, como uma chave que
+   encaixa; em seguida a lâmpada pisca duas vezes. */
 .lamp {
   width: 0.625rem;
   height: 0.625rem;
   margin-top: 0.45rem;
-  border: 2px solid color-mix(in srgb, var(--on-chrome) 45%, transparent);
+  border: 2px solid var(--tone);
   border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 6px var(--tone-glow);
+  animation: lamp-blink 720ms ease-in-out 420ms both;
 }
 
-.toast[data-kind='success'] .lamp {
-  border-color: var(--ok);
-  background: var(--ok);
-  box-shadow: 0 0 6px var(--ok-glow);
+/* Trocou de cor no lugar (a espera virou resultado): pisca na hora. */
+.lamp[data-changed] {
+  animation-delay: 0ms;
 }
 
-.toast[data-kind='error'] .lamp {
-  border-color: var(--danger-on-chrome);
-  background: var(--danger-on-chrome);
+/* Esperando a ação terminar: a lâmpada âmbar pulsa. */
+.toast[data-kind='loading'] .lamp {
+  animation: lamp-pulse 1.1s ease-in-out infinite;
 }
 
 .text {
@@ -93,15 +126,72 @@
 }
 
 @keyframes toast-in {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateX(calc(100% + 1.5rem));
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-0.75rem);
+  }
+  78% {
+    transform: translateX(0.25rem);
+  }
+  100% {
+    transform: translateX(0);
   }
 }
 
-/* No celular, o aviso ocupa a largura toda, rente à base. */
+@keyframes lamp-blink {
+  0%,
+  50%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 6px var(--tone-glow);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 4px var(--tone-glow),
+      0 0 18px 4px var(--tone-glow);
+  }
+  12%,
+  62% {
+    opacity: 0.35;
+    box-shadow: none;
+  }
+}
+
+@keyframes lamp-pulse {
+  50% {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+}
+
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Sem movimento: o aviso só aparece, e a lâmpada já acesa. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: toast-fade 200ms ease-out both !important;
+  }
+
+  .lamp,
+  .toast[data-kind='loading'] .lamp {
+    animation: none !important;
+  }
+}
+
+/* No celular, o aviso ocupa a largura toda, no topo. */
 @media (max-width: 36rem) {
-  .viewport {
+  .viewport,
+  .viewport[popover] {
     right: 1rem;
     left: 1rem;
     width: auto;

@@ -6,9 +6,10 @@ export const json = (status: number, body: unknown) =>
 
 /**
  * Troca o `fetch` por uma API falsa que responde por "MÉTODO /caminho"
- * (`'POST /api/users'`). Chamada a uma rota não prevista falha o teste.
+ * (`'POST /api/users'`). Chamada a uma rota não prevista falha o teste. Para
+ * simular uma API lenta, a rota devolve uma promessa e o teste a resolve.
  */
-export function stubApi(routes: Record<string, () => Response>) {
+export function stubApi(routes: Record<string, () => Response | Promise<Response>>) {
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     const key = `${init?.method ?? 'GET'} ${String(input)}`
     const route = routes[key]

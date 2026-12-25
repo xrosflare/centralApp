@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { useApiBusy } from '../api/useApiBusy'
 import { useAuth } from '../auth/context'
 import { ThemeToggle } from './ThemeToggle'
+import { useHeaderBottom } from './useHeaderBottom'
 import { Wordmark } from './Wordmark'
 import styles from './AppShell.module.css'
 
@@ -11,6 +12,9 @@ export function AppShell() {
   const { state, logout } = useAuth()
   const busy = useApiBusy()
   const [leaving, setLeaving] = useState(false)
+  // Callback ref: a medida começa quando o cabeçalho existe de fato.
+  const [header, setHeader] = useState<HTMLElement | null>(null)
+  useHeaderBottom(header)
   if (state.status !== 'authenticated') return null
   const { user } = state
   const isAdmin = user.role === 'admin'
@@ -23,7 +27,7 @@ export function AppShell() {
 
   return (
     <>
-      <header className={styles.header}>
+      <header ref={setHeader} className={styles.header}>
         <Link to="/" className={styles.home} aria-label="Central: meus sistemas">
           <Wordmark />
         </Link>
@@ -50,7 +54,7 @@ export function AppShell() {
           </button>
         </div>
 
-        {/* A linha âmbar corre na base do cabeçalho enquanto a API trabalha. */}
+        {/* A linha âmbar (atenção: esperando a API) corre na base do cabeçalho. */}
         {busy && <span className={styles.activity} aria-hidden="true" data-testid="atividade-da-api" />}
       </header>
       <Outlet />

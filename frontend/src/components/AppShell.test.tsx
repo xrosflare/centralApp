@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { systemsApi } from '../api/client'
 import { fakeUser, renderWithAuth } from '../test/auth'
 import { AppShell } from './AppShell'
+import { HEADER_BOTTOM_VAR } from './useHeaderBottom'
 
 const authenticated = { status: 'authenticated', user: fakeUser() } as const
 
@@ -24,6 +25,17 @@ describe('AppShell', () => {
     // A saída falhou (o aviso de erro vem do AuthProvider): o botão volta.
     await act(async () => finish(false))
     expect(screen.getByRole('button', { name: 'Sair' })).toBeEnabled()
+  })
+
+  it('diz aos avisos onde o cabeçalho termina, e esquece ao sair da tela', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1024, 64.4))
+    const root = document.documentElement
+
+    const { unmount } = renderWithAuth(<AppShell />, { state: authenticated })
+    expect(root.style.getPropertyValue(HEADER_BOTTOM_VAR)).toBe('64px')
+
+    unmount()
+    expect(root.style.getPropertyValue(HEADER_BOTTOM_VAR)).toBe('')
   })
 
   it('acende a linha de atividade enquanto uma chamada à API está em andamento', async () => {

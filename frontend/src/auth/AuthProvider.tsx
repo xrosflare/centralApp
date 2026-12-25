@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ApiError, authApi, onUnauthorized } from '../api/client'
+import { authApi, onUnauthorized } from '../api/client'
 import type { LoginResponse, SignupData, User } from '../api/types'
 import { useToast } from '../toast/context'
+import { failure } from '../toast/failure'
 import { AuthContext, type AuthState } from './context'
 
 /** Onde o login antigo guardava o JWT. Hoje a sessão é um cookie HttpOnly. */
@@ -28,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onUnauthorized(() => {
       if (status.current !== 'authenticated') return
       end()
-      toast.info('Sua sessão terminou. Entre novamente.')
+      toast.warning('Sua sessão terminou. Entre novamente.')
     })
     return () => onUnauthorized(null)
   }, [end, toast])
@@ -66,17 +67,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Só sai depois que a API encerra a sessão: se a chamada falhar, o cookie
   // continua valendo, e fingir a saída deixaria a conta aberta neste navegador.
+  // Se a API demorar, o aviso âmbar "Saindo…" vira verde ou vermelho no fim.
   const logout = useCallback(async () => {
     try {
-      await authApi.logout()
-    } catch (error) {
-      toast.error('Não foi possível sair.', {
-        description: error instanceof ApiError ? error.message : 'Tente de novo.',
+      await toast.action(authApi.logout(), {
+        loading: 'Saindo…',
+        success: 'Você saiu da Central.',
+        error: failure('Não foi possível sair.'),
       })
+    } catch {
       return false
     }
     end()
-    toast.success('Você saiu da Central.')
     return true
   }, [end, toast])
 
