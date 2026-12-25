@@ -1,5 +1,5 @@
 ### Exemplos de requisições (extensão "REST Client" do VS Code).
-### Rode o login primeiro: o token é reaproveitado nas demais.
+### Rode o login primeiro: o cookie da sessão é reaproveitado nas demais.
 
 @api = http://localhost:3000/api
 
@@ -16,25 +16,27 @@ Content-Type: application/json
   "password": "admin"
 }
 
-@token = {{login.response.body.accessToken}}
+# O Set-Cookie vem com os atributos (Path, HttpOnly...); a API lê só o par
+# __Host-central_sid=<valor> do começo.
+@session = {{login.response.headers.Set-Cookie}}
 
 ### Usuário logado
 GET {{api}}/auth/me
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 
 ### Sistemas do usuário logado (tela inicial)
 GET {{api}}/systems/mine
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 
 ### ---------- Sistemas (admin) ----------
 
 ### Listar todos
 GET {{api}}/systems
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 
 ### Criar
 POST {{api}}/systems
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 Content-Type: application/json
 
 {
@@ -46,7 +48,7 @@ Content-Type: application/json
 
 ### Atualizar (troque o id)
 PATCH {{api}}/systems/00000000-0000-4000-8000-000000000000
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 Content-Type: application/json
 
 {
@@ -55,17 +57,17 @@ Content-Type: application/json
 
 ### Excluir (troque o id)
 DELETE {{api}}/systems/00000000-0000-4000-8000-000000000000
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 
 ### ---------- Usuários (admin) ----------
 
 ### Listar
 GET {{api}}/users
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 
 ### Criar (systemIds é opcional)
 POST {{api}}/users
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 Content-Type: application/json
 
 {
@@ -79,7 +81,7 @@ Content-Type: application/json
 
 ### Atualizar (troque o id)
 PATCH {{api}}/users/00000000-0000-4000-8000-000000000000
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 Content-Type: application/json
 
 {
@@ -88,7 +90,7 @@ Content-Type: application/json
 
 ### Definir os sistemas que o usuário acessa (troque os ids)
 PUT {{api}}/users/00000000-0000-4000-8000-000000000000/systems
-Authorization: Bearer {{token}}
+Cookie: {{session}}
 Content-Type: application/json
 
 {
@@ -97,4 +99,10 @@ Content-Type: application/json
 
 ### Excluir (troque o id)
 DELETE {{api}}/users/00000000-0000-4000-8000-000000000000
-Authorization: Bearer {{token}}
+Cookie: {{session}}
+
+### ---------- Sair ----------
+
+### Encerra a sessão: depois disso, as requisições acima dão 401
+POST {{api}}/auth/logout
+Cookie: {{session}}

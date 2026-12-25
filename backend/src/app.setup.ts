@@ -17,12 +17,19 @@ export function configureApp(app: NestExpressApplication): void {
     app.set('trust proxy', 1);
   }
 
+  const trustedOrigins = config.get('CORS_ORIGINS', { infer: true });
+
+  // Recusa POST, PUT, PATCH e DELETE vindos de páginas de outra origem
+  // (CSRF): o cookie de sessão iria junto. Mesma lista do session.trustedOrigins.
+  app.enableCsrfProtection({ trustedOrigins });
   app.use(helmet());
   app.setGlobalPrefix('api');
   app.enableCors({
-    origin: config.get('CORS_ORIGINS', { infer: true }),
+    origin: trustedOrigins,
+    // O frontend em outra origem (VITE_API_URL) precisa mandar o cookie.
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type'],
     maxAge: 600,
   });
   app.useGlobalPipes(new StandardSchemaValidationPipe());

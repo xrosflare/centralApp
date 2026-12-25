@@ -4,7 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PasswordHasher, TokenService } from '@nestjs/authentication';
+import { PasswordHasher, SignInService } from '@nestjs/authentication';
 import type { Env } from '../config/env.js';
 import { toUserResponse, type UserResponse } from '../users/user.response.js';
 import { UsersService } from '../users/users.service.js';
@@ -14,11 +14,11 @@ export const INVALID_CREDENTIALS = 'Usuário ou senha inválidos';
 export const SIGNUP_DISABLED =
   'O cadastro de novos usuários está desativado. Peça uma conta a um administrador.';
 
+/**
+ * Resposta de login e cadastro. A sessão vai no cookie HttpOnly
+ * (`Set-Cookie`), nunca no corpo: o JavaScript da página não a enxerga.
+ */
 export interface LoginResponse {
-  accessToken: string;
-  tokenType: 'Bearer';
-  /** Validade do token, em segundos. */
-  expiresIn: number;
   user: UserResponse;
 }
 
@@ -32,7 +32,7 @@ export class AuthService {
   constructor(
     private readonly users: UsersService,
     private readonly passwordHasher: PasswordHasher,
-    private readonly tokens: TokenService,
+    private readonly signIn: SignInService,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -84,14 +84,25 @@ export class AuthService {
     return this.startSession(user);
   }
 
+  /**
+   * Encerra a sessão deste navegador: apaga a linha no banco e o cookie. Sem
+   * sessão (cookie vencido ou ausente) não há o que encerrar, e tudo bem.
+   */
+  async logout(): Promise<void> {
+    await this.signIn.signOut();
+  }
+
   private signupEnabled(): boolean {
     return this.config.get('SIGNUP_ENABLED', { infer: true });
   }
 
+  /**
+   * Cria a sessão e põe o cookie na resposta. O pacote apaga a sessão anterior
+   * deste navegador (fixação de sessão) e recusa com 403 um login enviado por
+   * página de outra origem (CSRF de login).
+   */
   private async startSession(user: UserResponse): Promise<LoginResponse> {
-    const { accessToken, expiresIn } = await this.tokens.issue(user.id, {
-      method: 'password',
-    });
-    return { accessToken, tokenType: 'Bearer', expiresIn, user };
+    await this.signIn.signIn(user.id, { method: 'password' });
+    return { user };
   }
 }

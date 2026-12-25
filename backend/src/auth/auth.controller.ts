@@ -27,7 +27,10 @@ export class AuthController {
     return this.auth.options();
   }
 
-  /** Login com usuário ou e-mail e senha. Limitado a 5 tentativas por minuto por IP. */
+  /**
+   * Login com usuário ou e-mail e senha: abre a sessão no cookie
+   * `__Host-central_sid`. Limitado a 5 tentativas por minuto por IP.
+   */
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
@@ -38,7 +41,7 @@ export class AuthController {
 
   /**
    * Cadastro público (só com SIGNUP_ENABLED=true): cria um usuário comum e já
-   * devolve o token. Limitado a 10 tentativas por hora por IP.
+   * abre a sessão. Limitado a 10 tentativas por hora por IP.
    */
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
@@ -47,6 +50,17 @@ export class AuthController {
     @Body({ schema: signupSchema }) body: SignupDto,
   ): Promise<LoginResponse> {
     return this.auth.signup(body);
+  }
+
+  /**
+   * Encerra a sessão deste navegador. Pública para que sair com a sessão já
+   * vencida também responda 204 (e apague o cookie que sobrou).
+   */
+  @Public()
+  @Post('logout')
+  @HttpCode(204)
+  logout(): Promise<void> {
+    return this.auth.logout();
   }
 
   /** Dados do usuário autenticado. */

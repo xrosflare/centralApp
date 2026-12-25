@@ -14,12 +14,31 @@ const optional = <T extends z.ZodType>(schema: T) =>
     schema.optional(),
   );
 
-/**
- * Segredo dos `.env.example`, para a aplicação rodar localmente sem configurar
- * nada. Recusado quando NODE_ENV=production.
- */
-export const DEV_JWT_SECRET =
-  'segredo-de-desenvolvimento-local-troque-em-producao';
+const DURATION_UNITS = {
+  s: 1_000,
+  m: 60_000,
+  h: 3_600_000,
+  d: 86_400_000,
+  w: 604_800_000,
+} as const;
+type DurationUnit = keyof typeof DURATION_UNITS;
+export type DurationText = `${number}${DurationUnit}`;
+
+/** Duração como `30m`, `2h` ou `7d`, no formato que o @nestjs/authentication aceita. */
+const duration = (name: string) =>
+  z
+    .string()
+    .regex(/^[1-9]\d*[smhdw]$/, `${name} deve ser como 30m, 2h ou 7d`)
+    .transform((value) => value as DurationText);
+
+/** Milissegundos de uma duração já validada (`2h` → 7_200_000). */
+export function durationToMs(value: DurationText): number {
+  const unit = value.slice(-1) as DurationUnit;
+  return Number(value.slice(0, -1)) * DURATION_UNITS[unit];
+}
+
+/** O pacote grava o último uso da sessão no máximo uma vez por minuto. */
+const SESSION_TOUCH_INTERVAL_MS = 60_000;
 
 /**
  * Variáveis de ambiente validadas na inicialização: a aplicação não sobe com
@@ -40,16 +59,10 @@ const baseEnvSchema = z.object({
   DB_NAME: z.string().min(1),
   DB_SSL: z.stringbool().default(false),
 
-  JWT_SECRET: z
-    .string()
-    .min(
-      32,
-      'JWT_SECRET precisa ter pelo menos 32 caracteres (gere com: openssl rand -base64 48)',
-    ),
-  JWT_TTL: z
-    .string()
-    .regex(/^\d+(ms|s|m|h|d|w)$/, 'JWT_TTL deve ser como 15m, 8h ou 1d')
-    .default('8h'),
+  /** Tempo sem uso que encerra a sessão: cada requisição renova o prazo. */
+  SESSION_IDLE_TTL: duration('SESSION_IDLE_TTL').default('2h'),
+  /** Validade máxima da sessão, mesmo em uso: depois dela, login de novo. */
+  SESSION_ABSOLUTE_TTL: duration('SESSION_ABSOLUTE_TTL').default('12h'),
 
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 
@@ -64,8 +77,28 @@ const baseEnvSchema = z.object({
   SIGNUP_ENABLED: z.stringbool().default(false),
 });
 
-/** Travas de produção: nada de contas de teste nem do segredo de exemplo. */
+/**
+ * Regras entre variáveis: prazos da sessão coerentes e, em produção, nada de
+ * contas de teste.
+ */
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+  const idle = durationToMs(env.SESSION_IDLE_TTL);
+  if (idle <= SESSION_TOUCH_INTERVAL_MS) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SESSION_IDLE_TTL'],
+      message: 'SESSION_IDLE_TTL precisa ser maior que 1 minuto (ex.: 30m)',
+    });
+  }
+  if (idle > durationToMs(env.SESSION_ABSOLUTE_TTL)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SESSION_IDLE_TTL'],
+      message:
+        'SESSION_IDLE_TTL não pode ser maior que SESSION_ABSOLUTE_TTL, a validade máxima da sessão',
+    });
+  }
+
   if (env.NODE_ENV !== 'production') return;
   if (env.SEED_DEV_USERS) {
     ctx.addIssue({
@@ -73,14 +106,6 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
       path: ['SEED_DEV_USERS'],
       message:
         'SEED_DEV_USERS cria contas com senhas fracas e não é permitido com NODE_ENV=production',
-    });
-  }
-  if (env.JWT_SECRET === DEV_JWT_SECRET) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['JWT_SECRET'],
-      message:
-        'JWT_SECRET ainda é o valor de exemplo; gere um segredo novo para produção',
     });
   }
 });

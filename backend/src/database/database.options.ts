@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
+import { SessionEntity } from '../auth/session.entity.js';
 import type { Env } from '../config/env.js';
 import { System } from '../systems/system.entity.js';
 import { User } from '../users/user.entity.js';
@@ -23,7 +24,7 @@ export function buildDataSourceOptions(env: DatabaseEnv): DataSourceOptions {
     database: env.DB_NAME,
     ssl: env.DB_SSL ? { rejectUnauthorized: true } : false,
     uuidExtension: 'pgcrypto',
-    entities: [User, System],
+    entities: [User, System, SessionEntity],
     // Só as compiladas (dist/). Os testes e2e aplicam antes via `migration:run`.
     migrations: [join(import.meta.dirname, 'migrations', '*.js')],
     // Nunca sincronizar o schema automaticamente: alterações vão por migrations.
