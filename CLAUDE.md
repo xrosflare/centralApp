@@ -36,6 +36,19 @@ estão em [TESTES.md](TESTES.md), importado aqui:
 
 @TESTES.md
 
+## Aprendizado
+
+Sempre que um teste falhar sem ser de propósito, algum comando quebrar ou uma
+suposição se mostrar errada, registre a lição num arquivo novo em
+`aprendizado/` antes de dar a tarefa como pronta: causa, correção e como
+evitar. Se a causa já estiver registrada, atualize a lição existente. Como
+escrever: [aprendizado/README.md](aprendizado/README.md).
+
+Antes de mexer numa área, siga as regras do índice abaixo e abra a lição que
+tocar no que vai mudar. Só o índice fica sempre no contexto:
+
+@aprendizado/INDICE.md
+
 ## Regras do backend
 
 - Toda rota passa pelo guard global de autenticação. Abra uma rota com

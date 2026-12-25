@@ -188,4 +188,5 @@ npm run lint
 
 Os dois projetos usam Vitest. O frontend testa no jsdom com a Testing Library.
 Toda funcionalidade nova ou correção vem com testes: as regras estão em
-[TESTES.md](TESTES.md).
+[TESTES.md](TESTES.md). O que já quebrou e como evitar que se repita fica em
+[aprendizado/](aprendizado/README.md), uma lição por arquivo.

@@ -18,6 +18,9 @@ tarefa só está pronta quando os testes novos passam junto com os antigos.
   asserção apagada ou valor esperado trocado pelo que o código devolve sem
   entender por quê. Também não afrouxe regras de segurança (política de senha,
   travas de produção, permissões) para um teste passar.
+- **Teste que falhou sem ser de propósito vira lição:** depois de corrigir,
+  registre a causa em [aprendizado/](aprendizado/README.md). O mesmo vale para
+  lint, build ou e2e quebrados.
 
 ## Ferramentas
 
@@ -72,8 +75,10 @@ Telas que buscam dados não acessam a rede: troque o módulo com
   `getByTestId` só em último caso.
 - Use dados fictícios: e-mails `@exemplo.com`, URLs em `exemplo.com`.
 - No e2e, dê nomes que identifiquem o teste ao que for criado e apague tudo em
-  `finally`. Não apague nem altere dados que já estavam no banco. Use as contas
-  de desenvolvimento (`admin`/`admin` com `SEED_DEV_USERS=true`) só para entrar.
+  `finally`. O banco local pode ter dados de quem desenvolve: não suponha banco
+  vazio nem contagem fixa, e não apague nem altere o que já estava lá. Use as
+  contas de desenvolvimento (`admin`/`admin` com `SEED_DEV_USERS=true`) só para
+  entrar.
 - Ao testar uma regra importante, confira que o teste falha quando ela quebra:
   estrague a linha, rode, desfaça.
 
@@ -89,8 +94,9 @@ npm run test:e2e  # e2e do backend
 npm run build     # backend e frontend (o tsc confere também os tipos dos testes)
 ```
 
-No resumo, diga quais testes criou e o resultado de cada comando. Se algum não
-pôde rodar (ex.: sem Docker para o e2e), diga isso em vez de dar como verificado.
+No resumo, diga quais testes criou, o resultado de cada comando e as lições
+registradas em `aprendizado/`. Se algum comando não pôde rodar (ex.: sem
+Docker para o e2e), diga isso em vez de dar como verificado.
 
 ## Integração contínua
 
