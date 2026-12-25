@@ -3,7 +3,6 @@ import type { System } from '../../api/types'
 import { SystemSocket } from '../../components/SystemSocket'
 import { normalize, plural, safeHost } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
-import { useToast } from '../../toast/context'
 import { Lamp } from './Lamp'
 import { SystemDialog } from './SystemDialog'
 import { upsert, useAdminData } from './useAdminData'
@@ -20,7 +19,6 @@ export function SystemsAdminPage() {
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<System | 'new' | null>(null)
-  const toast = useToast()
 
   /** Quantos usuários têm cada sistema liberado. */
   const access = useMemo(() => {
@@ -41,7 +39,7 @@ export function SystemsAdminPage() {
     )
   }, [state, query])
 
-  function handleSaved(system: System, created: boolean) {
+  function handleSaved(system: System) {
     update((data) => ({
       ...data,
       systems: upsert(data.systems, system),
@@ -51,7 +49,6 @@ export function SystemsAdminPage() {
         systems: user.systems.map((current) => (current.id === system.id ? { ...current, name: system.name } : current)),
       })),
     }))
-    toast.success(created ? `Sistema “${system.name}” criado.` : `Alterações em “${system.name}” salvas.`)
   }
 
   function handleDeleted(system: System) {
@@ -62,7 +59,6 @@ export function SystemsAdminPage() {
         systems: user.systems.filter((current) => current.id !== system.id),
       })),
     }))
-    toast.success(`Sistema “${system.name}” excluído.`)
   }
 
   return (

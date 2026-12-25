@@ -8,6 +8,7 @@ import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useToast } from '../toast/context'
+import { failure } from '../toast/failure'
 import styles from '../components/Form.module.css'
 
 const EMPTY: SignupData = { name: '', username: '', email: '', password: '' }
@@ -34,8 +35,11 @@ export function SignupPage() {
     setError(null)
     setPending(true)
     try {
-      await signup(form)
-      toast.success('Conta criada.', { description: 'Boas-vindas à Central.' })
+      await toast.action(signup(form), {
+        loading: 'Criando conta…',
+        success: { message: 'Conta criada.', description: 'Boas-vindas à Central.' },
+        error: failure('Não foi possível criar a conta.'),
+      })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível criar a conta. Tente de novo.')
       setPending(false)

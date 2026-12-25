@@ -36,7 +36,32 @@ describe('UsersAdminPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Criar usuário' }))
 
     expect(await within(notices()).findByText('Usuário “Ana Souza” criado.')).toBeVisible()
+    expect(within(notices()).getByRole('listitem')).toHaveAttribute('data-kind', 'success')
     expect(screen.getByRole('button', { name: 'Editar Ana Souza' })).toBeInTheDocument()
+  })
+
+  it('e-mail repetido: o diálogo explica ao lado do campo e um aviso vermelho confirma a falha', async () => {
+    stubApi({
+      'GET /api/users': () => json(200, [admin]),
+      'GET /api/systems': () => json(200, []),
+      'POST /api/users': () => json(409, { message: 'Este e-mail já está cadastrado.' }),
+    })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Novo usuário' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo usuário' })
+    await user.type(within(dialog).getByLabelText('Nome'), 'Ana Souza')
+    await user.type(within(dialog).getByLabelText('E-mail'), 'ana@exemplo.com')
+    await user.type(within(dialog).getByLabelText('Senha', { selector: 'input' }), 'senhaForte123')
+    await user.click(within(dialog).getByRole('button', { name: 'Criar usuário' }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Este e-mail já está cadastrado.')
+    const item = within(notices()).getByRole('listitem')
+    expect(item).toHaveAttribute('data-kind', 'error')
+    expect(item).toHaveTextContent('Não foi possível criar o usuário.')
+    expect(item).toHaveTextContent('Este e-mail já está cadastrado.')
+    expect(screen.getByRole('dialog', { name: 'Novo usuário' })).toBeInTheDocument()
   })
 
   it('excluir um usuário confirma com um aviso', async () => {
