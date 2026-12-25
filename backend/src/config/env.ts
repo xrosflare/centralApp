@@ -59,6 +59,9 @@ const baseEnvSchema = z.object({
 
   /** Cria as contas de desenvolvimento (admin/admin, testerA e testerB). */
   SEED_DEV_USERS: z.stringbool().default(false),
+
+  /** Permite que qualquer pessoa crie uma conta de usuário comum na tela de login. */
+  SIGNUP_ENABLED: z.stringbool().default(false),
 });
 
 /** Travas de produção: nada de contas de teste nem do segredo de exemplo. */

@@ -4,12 +4,28 @@ import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import { User } from '../users/user.entity.js';
 import { toUserResponse, type UserResponse } from '../users/user.response.js';
-import { loginSchema, type LoginDto } from './auth.schemas.js';
-import { AuthService, type LoginResponse } from './auth.service.js';
+import {
+  loginSchema,
+  signupSchema,
+  type LoginDto,
+  type SignupDto,
+} from './auth.schemas.js';
+import {
+  AuthService,
+  type AuthOptions,
+  type LoginResponse,
+} from './auth.service.js';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  /** Opções da tela de login (por exemplo, se o cadastro está aberto). */
+  @Public()
+  @Get('options')
+  options(): AuthOptions {
+    return this.auth.options();
+  }
 
   /** Login com usuário ou e-mail e senha. Limitado a 5 tentativas por minuto por IP. */
   @Public()
@@ -18,6 +34,19 @@ export class AuthController {
   @HttpCode(200)
   login(@Body({ schema: loginSchema }) body: LoginDto): Promise<LoginResponse> {
     return this.auth.login(body.login, body.password);
+  }
+
+  /**
+   * Cadastro público (só com SIGNUP_ENABLED=true): cria um usuário comum e já
+   * devolve o token. Limitado a 10 tentativas por hora por IP.
+   */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
+  @Post('signup')
+  signup(
+    @Body({ schema: signupSchema }) body: SignupDto,
+  ): Promise<LoginResponse> {
+    return this.auth.signup(body);
   }
 
   /** Dados do usuário autenticado. */

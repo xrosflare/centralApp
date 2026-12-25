@@ -1,7 +1,15 @@
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { User } from '../users/user.entity.js';
 import type { UserCredentials } from '../users/users.service.js';
-import { AuthService, INVALID_CREDENTIALS } from './auth.service.js';
+import {
+  AuthService,
+  INVALID_CREDENTIALS,
+  SIGNUP_DISABLED,
+} from './auth.service.js';
 
 const anaData = {
   id: '3f1c2a4e-8b7d-4c1e-9a2b-1d2e3f4a5b6c',
@@ -14,10 +22,17 @@ const anaData = {
 };
 const ana = anaData as User;
 
-function setup(found: UserCredentials | null, passwordMatches: boolean) {
+function setup(
+  found: UserCredentials | null,
+  passwordMatches: boolean,
+  { signupEnabled = false } = {},
+) {
   const users = {
     findCredentialsByLogin: vi.fn().mockResolvedValue(found),
     updatePasswordHash: vi.fn().mockResolvedValue(undefined),
+    create: vi
+      .fn()
+      .mockResolvedValue({ ...anaData, username: 'ana', systems: [] }),
   };
   const passwordHasher = {
     verify: vi.fn().mockResolvedValue(passwordMatches),
@@ -29,10 +44,16 @@ function setup(found: UserCredentials | null, passwordMatches: boolean) {
       .fn()
       .mockResolvedValue({ accessToken: 'jwt-assinado', expiresIn: 28800 }),
   };
+  const config = {
+    get: vi.fn((key: string) =>
+      key === 'SIGNUP_ENABLED' ? signupEnabled : undefined,
+    ),
+  };
   const service = new AuthService(
     users as never,
     passwordHasher as never,
     tokens as never,
+    config as never,
   );
   return { service, users, passwordHasher, tokens };
 }
@@ -101,5 +122,67 @@ describe('AuthService.login', () => {
     await service.login(ana.email, 'certa');
 
     expect(users.updatePasswordHash).toHaveBeenCalledWith(ana.id, 'novo-hash');
+  });
+});
+
+describe('AuthService.signup', () => {
+  const dto = {
+    name: 'Ana Souza',
+    username: 'ana',
+    email: 'ana@example.com',
+    password: 'senhaForte123',
+  };
+
+  it('recusa com 403 quando o cadastro está desativado', async () => {
+    const { service, users, tokens } = setup(null, false);
+
+    await expect(service.signup(dto)).rejects.toThrow(
+      new ForbiddenException(SIGNUP_DISABLED),
+    );
+    expect(users.create).not.toHaveBeenCalled();
+    expect(tokens.issue).not.toHaveBeenCalled();
+  });
+
+  it('cria sempre um usuário comum e ativo, e já devolve o token', async () => {
+    const { service, users, tokens } = setup(null, false, {
+      signupEnabled: true,
+    });
+
+    const result = await service.signup(dto);
+
+    expect(users.create).toHaveBeenCalledWith({
+      ...dto,
+      role: 'user',
+      isActive: true,
+    });
+    expect(tokens.issue).toHaveBeenCalledWith(ana.id, { method: 'password' });
+    expect(result).toMatchObject({
+      accessToken: 'jwt-assinado',
+      tokenType: 'Bearer',
+      user: { id: ana.id, username: 'ana', role: 'user' },
+    });
+  });
+
+  it('não emite token quando o usuário ou e-mail já existe', async () => {
+    const { service, users, tokens } = setup(null, false, {
+      signupEnabled: true,
+    });
+    users.create.mockRejectedValue(
+      new ConflictException('Já existe um usuário com esse nome de usuário'),
+    );
+
+    await expect(service.signup(dto)).rejects.toThrow(ConflictException);
+    expect(tokens.issue).not.toHaveBeenCalled();
+  });
+});
+
+describe('AuthService.options', () => {
+  it('informa se o cadastro está aberto', () => {
+    expect(setup(null, false).service.options()).toEqual({
+      signupEnabled: false,
+    });
+    expect(
+      setup(null, false, { signupEnabled: true }).service.options(),
+    ).toEqual({ signupEnabled: true });
   });
 });
