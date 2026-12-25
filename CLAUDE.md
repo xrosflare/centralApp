@@ -52,6 +52,13 @@ tocar no que vai mudar. Só o índice fica sempre no contexto:
 
 @aprendizado/INDICE.md
 
+## Pendências
+
+Percebeu algo que falta durante outra tarefa? Não desvie nem resolva por conta
+própria: anote em [PENDENCIAS.md](PENDENCIAS.md) (o que falta, onde, por que
+importa e de onde veio) e siga a tarefa. No resumo, diga o que anotou. Ao
+resolver um item, tire-o da lista no mesmo PR.
+
 ## Regras do backend
 
 - Toda rota passa pelo guard global de autenticação. Abra uma rota com
