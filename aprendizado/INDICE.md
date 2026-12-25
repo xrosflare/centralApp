@@ -1,0 +1,27 @@
+# Índice de aprendizado
+
+Uma regra por linha. Abra a lição (em `aprendizado/`) quando a tarefa mexer
+naquela área. Como registrar uma nova: [README.md](README.md).
+
+## Backend
+
+Nenhuma lição ainda.
+
+## Frontend
+
+- [Ref lido no render (Dialog)](frontend-oxlint-refs-no-render.md): valor que o render usa ou passa aos filhos vem de estado ou callback ref, nunca de `useRef`.
+- [Classe inexistente no CSS Module](frontend-css-modules-classe-inexistente.md): `styles.x` sem a classe no `.module.css` vira `undefined` sem aviso; confira a classe ao usar, renomear ou apagar.
+- [Largura em % quebrou a barra de busca](frontend-css-largura-percentual.md): em barra flex com quebra, use largura em `rem` com `max-width: 100%`, não porcentagem.
+- [Olho nativo de senha no Edge](frontend-edge-olho-nativo-senha.md): campo de senha usa o `PasswordField`, que esconde o `::-ms-reveal`; confira telas novas no Edge.
+- [Iniciais com pontuação](frontend-iniciais-com-pontuacao.md): funções sobre nomes digitados são testadas com pontuação, acentos, uma palavra só e texto vazio.
+
+## Testes e banco
+
+Nenhuma lição ativa.
+
+## Git e ferramentas
+
+- [`git mv` entrou no commit errado](git-mv-entra-no-commit-seguinte.md): antes de cada commit, `git diff --cached --stat` e só os arquivos da etapa.
+- [Conflito ao testar commit antigo com stash](git-testar-commit-antigo-sem-stash.md): teste outro commit numa `git worktree`, sem mexer na árvore de trabalho; junção de `node_modules` sai com `rmdir`, nunca `rm -rf`.
+- [`sed` mudou a interface errada](ferramentas-sed-em-codigo.md): em TypeScript, edite com substituição exata e contexto único, e veja o `git diff` antes de seguir.
+- [Capturas de tela na raiz do repositório](ferramentas-arquivos-de-verificacao-no-repo.md): roteiros de verificação gravam fora do repositório; rode `git status` depois deles.

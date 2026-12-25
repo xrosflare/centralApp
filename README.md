@@ -1,5 +1,7 @@
 # Central App
 
+[![CI](https://github.com/xrosflare/centralApp/actions/workflows/ci.yml/badge.svg)](https://github.com/xrosflare/centralApp/actions/workflows/ci.yml)
+
 Portal que reúne os demais projetos: o usuário entra uma vez e vê os sistemas
 que pode acessar, com um clique para abrir cada um.
 
@@ -163,6 +165,15 @@ usuários veem apenas os sistemas vinculados a eles.
   configuração faltando, nem em produção com segredo de exemplo ou contas de
   desenvolvimento ligadas.
 
+## Integração de aplicações (planejado)
+
+Além de portal, a Central vai ser o login único das outras aplicações: uma
+aplicação integrada não tem login próprio, entra pela Central (OpenID Connect)
+e sai junto quando a sessão da Central acaba, em qualquer das duas pontas.
+Sistemas que só abrem um link continuam funcionando como hoje. O contrato, com
+o que cada aplicação precisa ter e o que falta construir na Central, está em
+[INTEGRACAO.md](INTEGRACAO.md).
+
 ## Banco de dados
 
 O schema muda apenas por migrations (o `synchronize` do TypeORM fica desligado).
@@ -179,7 +190,40 @@ A API aplica as migrations pendentes ao iniciar. Também existem
 ## Testes
 
 ```bash
-npm test          # testes unitários do backend
-npm run test:e2e  # fluxo de login de ponta a ponta (precisa do banco rodando)
+npm test               # unitários do backend e do frontend
+npm run test:backend   # só o backend
+npm run test:frontend  # só o frontend
+npm run test:e2e       # fluxo de login de ponta a ponta (precisa do banco rodando)
 npm run lint
 ```
+
+Os dois projetos usam Vitest. O frontend testa no jsdom com a Testing Library.
+Toda funcionalidade nova ou correção vem com testes: as regras estão em
+[TESTES.md](TESTES.md). O que já quebrou e como evitar que se repita fica em
+[aprendizado/](aprendizado/README.md), uma lição por arquivo.
+
+### CI (GitHub Actions)
+
+A cada push e a cada pull request para `develop` ou `main`, o
+[workflow de CI](.github/workflows/ci.yml) roda nas máquinas do GitHub: lint,
+testes unitários do backend e do frontend, e2e contra o PostgreSQL do projeto
+(com o cadastro aberto e fechado), build, e as imagens Docker sobem em modo de
+produção para um teste de fumaça. Não precisa de servidor, domínio nem
+segredo. O resultado aparece na aba **Actions** e no próprio pull request.
+
+Para que nada entre em `main` e `develop` sem o CI verde, proteja as duas
+branches (uma vez só, na tela do GitHub):
+
+1. **Settings → Branches → Add branch ruleset** (ou *Add classic branch
+   protection rule*), com o alvo `main`; depois repita para `develop`.
+2. Marque **Require a pull request before merging**.
+3. Marque **Require status checks to pass** e adicione os jobs do CI:
+   `Backend (lint, unitários, build)`, `Frontend (lint, testes, build)`,
+   `Backend e2e (cadastro aberto)`, `Backend e2e (cadastro fechado)` e
+   `Docker (imagens e teste de fumaça)`. Eles só aparecem na busca depois que
+   o CI rodar pelo menos uma vez.
+4. Salve.
+
+Ainda não há deploy automático: por enquanto a aplicação roda na máquina do
+autor, atualizada com `git pull` e `npm run docker:up` depois de cada merge na
+`main`.

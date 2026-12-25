@@ -13,6 +13,9 @@ os sistemas que pode acessar. Responda e escreva textos de interface em
 - `database/`: imagem do PostgreSQL (Dockerfile e scripts de inicialização).
 - Raiz: `docker-compose.yml` (db, backend, frontend), `.env.example` e scripts
   no `package.json`.
+- `.github/workflows/ci.yml`: CI no GitHub Actions (lint, testes, e2e, build e
+  teste de fumaça das imagens Docker) em todo push e PR. Detalhes no
+  [TESTES.md](TESTES.md#integração-contínua).
 
 ## Comandos
 
@@ -22,10 +25,39 @@ npm run db:up                 # só o PostgreSQL, para desenvolvimento local
 npm run dev:backend           # API em http://localhost:3000/api
 npm run dev:frontend          # site em http://localhost:5173 (proxy de /api)
 npm run docker:up             # tudo em containers -> http://localhost:8080
-npm test                      # testes unitários do backend
+npm test                      # testes unitários do backend e do frontend
 npm run test:e2e              # e2e do backend (precisa do banco rodando)
 npm run lint && npm run build # antes de considerar uma tarefa pronta
 ```
+
+## Testes
+
+Toda funcionalidade nova ou correção vem com testes no backend e no frontend,
+conforme o que mudou: sem teste, a tarefa não está pronta. As regras completas
+(ferramentas, o que testar em cada tipo de mudança, checklist antes do PR)
+estão em [TESTES.md](TESTES.md), importado aqui:
+
+@TESTES.md
+
+## Aprendizado
+
+Sempre que um teste falhar sem ser de propósito, algum comando quebrar ou uma
+suposição se mostrar errada, registre a lição num arquivo novo em
+`aprendizado/` antes de dar a tarefa como pronta: causa, correção e como
+evitar. Se a causa já estiver registrada, atualize a lição existente. Como
+escrever: [aprendizado/README.md](aprendizado/README.md).
+
+Antes de mexer numa área, siga as regras do índice abaixo e abra a lição que
+tocar no que vai mudar. Só o índice fica sempre no contexto:
+
+@aprendizado/INDICE.md
+
+## Pendências
+
+Percebeu algo que falta durante outra tarefa? Não desvie nem resolva por conta
+própria: anote em [PENDENCIAS.md](PENDENCIAS.md) (o que falta, onde, por que
+importa e de onde veio) e siga a tarefa. No resumo, diga o que anotou. Ao
+resolver um item, tire-o da lista no mesmo PR.
 
 ## Regras do backend
 
@@ -83,6 +115,35 @@ npm run lint && npm run build # antes de considerar uma tarefa pronta
   papel, status ou sistemas. O front pergunta em `GET /api/auth/options` se
   mostra o botão.
 
+## Integração de aplicações (login único)
+
+A Central também vai ser o login das outras aplicações do autor: elas não têm
+login próprio, entram pela Central e saem junto quando a sessão dela acaba. O
+contrato está em [INTEGRACAO.md](INTEGRACAO.md). Ele ainda está **planejado,
+sem implementação**.
+
+- Ao mexer em login, sessão, tokens ou cadastro de sistemas, leia o contrato
+  antes e não o quebre. Se precisar mudá-lo, atualize o `INTEGRACAO.md` no
+  mesmo PR.
+- Ao criar uma aplicação que será apontada pela Central, siga a seção "O que
+  cada aplicação integrada precisa ter".
+- Sistemas do tipo link, que só abrem a URL, continuam funcionando como hoje.
+
+## Portas e nomes reservados
+
+A Central ocupa **sempre** estes recursos na máquina do autor. Nenhuma outra
+aplicação os usa, e eles não mudam:
+
+| Recurso | Reservado para a Central |
+| --- | --- |
+| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`) |
+| Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
+| Banco | `central_app`, usuário `central` |
+
+Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
+os nomes pela regra do [INTEGRACAO.md](INTEGRACAO.md#portas-e-nomes-de-cada-aplicação)
+e registre a aplicação na tabela de lá, no mesmo dia.
+
 ## Variáveis de ambiente
 
 Ao criar ou mudar uma variável, atualize **todos** estes lugares:
@@ -90,12 +151,15 @@ Ao criar ou mudar uma variável, atualize **todos** estes lugares:
 1. `backend/src/config/env.ts` (schema validado na inicialização);
 2. `backend/.env.example` e `.env.example` da raiz, com um comentário dizendo o
    que é, se é obrigatória, um exemplo e como gerar quando for segredo;
-3. `docker-compose.yml` (bloco `environment` do serviço).
+3. `docker-compose.yml` (bloco `environment` do serviço);
+4. `.github/workflows/ci.yml`, se o e2e ou o teste de fumaça precisarem dela.
 
 Arquivos `.env` nunca são commitados nem lidos para dentro de imagens Docker.
 
 ## Commits e pull requests
 
+- Branches: `main` é produção e `develop` junta o que está pronto. Crie
+  `feat/*` ou `fix/*` a partir de `develop` e abra PR para `develop`.
 - Commits pequenos, um por etapa lógica, no formato Conventional Commits com
   descrição em português: `feat(backend): ...`, `fix(frontend): ...`,
   `docs: ...`, `build: ...`, `test: ...`, `chore: ...`.
