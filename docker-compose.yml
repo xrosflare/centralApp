@@ -27,7 +27,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      # Sem .env, assume produção: as travas recusam segredo de exemplo e contas
+      # de desenvolvimento. O .env.example liga o modo local (development).
+      NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       # O frontend (nginx) fica na frente da API: confia no IP repassado por ele.
@@ -42,6 +44,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       JWT_TTL: ${JWT_TTL:-8h}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
+      # true cria admin/admin, testerA/12345 e testerB/12345 (só fora de produção).
+      SEED_DEV_USERS: ${SEED_DEV_USERS:-false}
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
