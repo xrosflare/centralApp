@@ -46,6 +46,8 @@ services:
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       # true cria admin/admin, testerA/12345 e testerB/12345 (só fora de produção).
       SEED_DEV_USERS: ${SEED_DEV_USERS:-false}
+      # true mostra "Criar conta" no login (contas comuns, sem sistemas).
+      SIGNUP_ENABLED: ${SIGNUP_ENABLED:-false}
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
