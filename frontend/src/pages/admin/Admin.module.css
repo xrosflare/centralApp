@@ -146,29 +146,6 @@
   font-size: var(--text-sm);
 }
 
-/* Confirmação da última ação: uma lâmpada acesa ao lado do texto. */
-.flash {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-size: 0.9375rem;
-}
-
-.flash::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--signal);
-  box-shadow: 0 0 8px var(--signal-glow);
-}
-
 .status {
   padding: 2rem 0;
   color: var(--muted);

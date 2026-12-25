@@ -3,6 +3,7 @@ import type { System } from '../../api/types'
 import { SystemSocket } from '../../components/SystemSocket'
 import { normalize, plural, safeHost } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { useToast } from '../../toast/context'
 import { Lamp } from './Lamp'
 import { SystemDialog } from './SystemDialog'
 import { upsert, useAdminData } from './useAdminData'
@@ -19,7 +20,7 @@ export function SystemsAdminPage() {
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<System | 'new' | null>(null)
-  const [flash, setFlash] = useState<string | null>(null)
+  const toast = useToast()
 
   /** Quantos usuários têm cada sistema liberado. */
   const access = useMemo(() => {
@@ -50,7 +51,7 @@ export function SystemsAdminPage() {
         systems: user.systems.map((current) => (current.id === system.id ? { ...current, name: system.name } : current)),
       })),
     }))
-    setFlash(created ? `Sistema “${system.name}” criado.` : `Alterações em “${system.name}” salvas.`)
+    toast.success(created ? `Sistema “${system.name}” criado.` : `Alterações em “${system.name}” salvas.`)
   }
 
   function handleDeleted(system: System) {
@@ -61,7 +62,7 @@ export function SystemsAdminPage() {
         systems: user.systems.filter((current) => current.id !== system.id),
       })),
     }))
-    setFlash(`Sistema “${system.name}” excluído.`)
+    toast.success(`Sistema “${system.name}” excluído.`)
   }
 
   return (
@@ -101,8 +102,6 @@ export function SystemsAdminPage() {
           </button>
         </div>
       </div>
-
-      <div role="status">{flash && <p className={styles.flash}>{flash}</p>}</div>
 
       {state.status === 'loading' && <p className={styles.status}>Carregando sistemas…</p>}
 
@@ -193,7 +192,8 @@ export function SystemsAdminPage() {
                           className={`${styles.button} ${styles.secondary} ${styles.small}`}
                           onClick={() => setEditing(system)}
                         >
-                          Editar<span className="visually-hidden"> {system.name}</span>
+                          Editar{' '}
+                          <span className="visually-hidden">{system.name}</span>
                         </button>
                       </td>
                     </tr>

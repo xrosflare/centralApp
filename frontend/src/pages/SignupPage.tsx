@@ -7,6 +7,7 @@ import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { useToast } from '../toast/context'
 import styles from '../components/Form.module.css'
 
 const EMPTY: SignupData = { name: '', username: '', email: '', password: '' }
@@ -16,6 +17,7 @@ export function SignupPage() {
   const { state, signup } = useAuth()
   const location = useLocation()
   const options = useAuthOptions()
+  const toast = useToast()
   const [form, setForm] = useState<SignupData>(EMPTY)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -33,6 +35,7 @@ export function SignupPage() {
     setPending(true)
     try {
       await signup(form)
+      toast.success('Conta criada.', { description: 'Boas-vindas à Central.' })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível criar a conta. Tente de novo.')
       setPending(false)

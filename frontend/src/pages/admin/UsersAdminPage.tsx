@@ -3,6 +3,7 @@ import type { AdminUser } from '../../api/types'
 import { useAuth } from '../../auth/context'
 import { normalize, plural } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { useToast } from '../../toast/context'
 import { Lamp } from './Lamp'
 import { UserDialog } from './UserDialog'
 import { upsert, useAdminData } from './useAdminData'
@@ -24,7 +25,7 @@ export function UsersAdminPage() {
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<AdminUser | 'new' | null>(null)
-  const [flash, setFlash] = useState<string | null>(null)
+  const toast = useToast()
 
   const visible = useMemo(() => {
     if (state.status !== 'ready') return []
@@ -41,12 +42,12 @@ export function UsersAdminPage() {
   function handleSaved(user: AdminUser, created: boolean) {
     update((data) => ({ ...data, users: upsert(data.users, user) }))
     if (user.id === me.id) updateUser(user)
-    setFlash(created ? `Usuário “${user.name}” criado.` : `Alterações em “${user.name}” salvas.`)
+    toast.success(created ? `Usuário “${user.name}” criado.` : `Alterações em “${user.name}” salvas.`)
   }
 
   function handleDeleted(user: AdminUser) {
     update((data) => ({ ...data, users: data.users.filter((current) => current.id !== user.id) }))
-    setFlash(`Usuário “${user.name}” excluído.`)
+    toast.success(`Usuário “${user.name}” excluído.`)
   }
 
   return (
@@ -86,8 +87,6 @@ export function UsersAdminPage() {
           </button>
         </div>
       </div>
-
-      <div role="status">{flash && <p className={styles.flash}>{flash}</p>}</div>
 
       {state.status === 'loading' && <p className={styles.status}>Carregando usuários…</p>}
 
@@ -161,7 +160,8 @@ export function UsersAdminPage() {
                           className={`${styles.button} ${styles.secondary} ${styles.small}`}
                           onClick={() => setEditing(user)}
                         >
-                          Editar<span className="visually-hidden"> {user.name}</span>
+                          Editar{' '}
+                          <span className="visually-hidden">{user.name}</span>
                         </button>
                       </td>
                     </tr>
