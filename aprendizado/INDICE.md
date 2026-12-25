@@ -28,4 +28,5 @@ Nenhuma lição ativa.
 - [Conflito ao testar commit antigo com stash](git-testar-commit-antigo-sem-stash.md): teste outro commit numa `git worktree`, sem mexer na árvore de trabalho; junção de `node_modules` sai com `rmdir`, nunca `rm -rf`.
 - [`sed` mudou a interface errada](ferramentas-sed-em-codigo.md): em TypeScript, edite com substituição exata e contexto único, e veja o `git diff` antes de seguir.
 - [Python gravou CRLF no Windows](ferramentas-python-crlf-no-windows.md): script Python grava com `newline='\n'`; confira com `git ls-files --eol`.
+- [O Git Bash troca `/J` por caminho](ferramentas-git-bash-converte-barras.md): opções com barra e caminhos de Linux para programas do Windows ou Docker vão com `MSYS_NO_PATHCONV=1`; em pasta temporária, `npx --no-install`.
 - [Capturas de tela na raiz do repositório](ferramentas-arquivos-de-verificacao-no-repo.md): roteiros de verificação gravam fora do repositório; rode `git status` depois deles.
