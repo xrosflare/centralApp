@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   emailSchema,
+  nameSchema,
   passwordSchema,
   usernameSchema,
 } from '../users/users.schemas.js';
@@ -21,7 +22,7 @@ export type LoginDto = z.infer<typeof loginSchema>;
  * sem sistemas). Aqui valem as regras de força de senha.
  */
 export const signupSchema = z.object({
-  name: z.string().trim().min(2, 'Informe seu nome').max(120),
+  name: nameSchema,
   username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,

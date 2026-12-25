@@ -8,6 +8,12 @@ export const emailSchema = z
   .max(255)
   .pipe(z.email());
 
+export const nameSchema = z
+  .string()
+  .trim()
+  .min(2, 'O nome deve ter pelo menos 2 caracteres')
+  .max(120, 'O nome deve ter no máximo 120 caracteres');
+
 /** Nome de usuário para login: sem "@", para nunca ser confundido com um e-mail. */
 export const usernameSchema = z
   .string()
@@ -31,7 +37,7 @@ export const passwordSchema = z
 export const systemIdsSchema = z.array(z.uuid()).max(500);
 
 export const createUserSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: nameSchema,
   username: usernameSchema.optional(),
   email: emailSchema,
   password: passwordSchema,
@@ -43,7 +49,7 @@ export type CreateUserDto = z.infer<typeof createUserSchema>;
 
 export const updateUserSchema = z
   .object({
-    name: z.string().trim().min(2).max(120),
+    name: nameSchema,
     /** `null` remove o nome de usuário (o login passa a ser só pelo e-mail). */
     username: usernameSchema.nullable(),
     email: emailSchema,
