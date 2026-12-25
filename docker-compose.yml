@@ -1,6 +1,13 @@
+# Central App em containers: banco, API e frontend.
+#
+#   Tudo:              docker compose up -d --build   -> http://localhost:8080
+#   Só o banco (dev):  docker compose up -d db
+#
+# As variáveis vêm do arquivo .env na raiz (copie de .env.example).
+
 services:
-  postgres:
-    image: postgres:17-alpine
+  db:
+    build: ./database
     container_name: central-app-db
     restart: unless-stopped
     environment:
@@ -11,11 +18,48 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-central} -d ${DB_NAME:-central_app}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: central-app-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      # O frontend (nginx) fica na frente da API: confia no IP repassado por ele.
+      TRUST_PROXY: "true"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-central}
+      DB_PASSWORD: ${DB_PASSWORD:-central}
+      DB_NAME: ${DB_NAME:-central_app}
+      DB_SSL: "false"
+      # Sem valor padrão de propósito: a API não sobe sem um segredo definido.
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_TTL: ${JWT_TTL:-8h}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: central-app-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
 
 volumes:
   pgdata:

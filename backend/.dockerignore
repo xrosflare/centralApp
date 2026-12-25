@@ -1,0 +1,17 @@
+# Nunca levar segredos ou artefatos locais para a imagem.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+*.log
+
+# Arquivos que não são necessários para compilar/rodar a API.
+test
+.agents
+.claude
+*.md
+requests.http
+Dockerfile
+.dockerignore
