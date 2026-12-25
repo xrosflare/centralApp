@@ -11,6 +11,8 @@
   --chrome: #13233a;
   --chrome-edge: transparent;
   --on-chrome: #e8edf1;
+  /* Erro sobre a carcaça escura (avisos): claro o bastante para o contraste. */
+  --danger-on-chrome: #ff9d91;
   --signal: #f0b400;
   --signal-glow: rgb(240 180 0 / 0.45);
   --danger: #a3241c;
