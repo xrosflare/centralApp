@@ -1,0 +1,99 @@
+### Exemplos de requisições (extensão "REST Client" do VS Code).
+### Rode o login primeiro: o token é reaproveitado nas demais.
+
+@api = http://localhost:3000/api
+
+### Saúde da API
+GET {{api}}/health
+
+### Login
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@central.local",
+  "password": "sua-senha-do-.env"
+}
+
+@token = {{login.response.body.accessToken}}
+
+### Usuário logado
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Sistemas do usuário logado (tela inicial)
+GET {{api}}/systems/mine
+Authorization: Bearer {{token}}
+
+### ---------- Sistemas (admin) ----------
+
+### Listar todos
+GET {{api}}/systems
+Authorization: Bearer {{token}}
+
+### Criar
+POST {{api}}/systems
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Financeiro",
+  "description": "Contas a pagar e a receber.",
+  "url": "http://localhost:4001",
+  "iconUrl": null
+}
+
+### Atualizar (troque o id)
+PATCH {{api}}/systems/00000000-0000-4000-8000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### Excluir (troque o id)
+DELETE {{api}}/systems/00000000-0000-4000-8000-000000000000
+Authorization: Bearer {{token}}
+
+### ---------- Usuários (admin) ----------
+
+### Listar
+GET {{api}}/users
+Authorization: Bearer {{token}}
+
+### Criar (systemIds é opcional)
+POST {{api}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Maria Oliveira",
+  "email": "maria@example.com",
+  "password": "senhaForte123",
+  "role": "user",
+  "systemIds": []
+}
+
+### Atualizar (troque o id)
+PATCH {{api}}/users/00000000-0000-4000-8000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Maria O. Santos"
+}
+
+### Definir os sistemas que o usuário acessa (troque os ids)
+PUT {{api}}/users/00000000-0000-4000-8000-000000000000/systems
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "systemIds": ["00000000-0000-4000-8000-000000000000"]
+}
+
+### Excluir (troque o id)
+DELETE {{api}}/users/00000000-0000-4000-8000-000000000000
+Authorization: Bearer {{token}}
