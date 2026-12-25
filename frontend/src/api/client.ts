@@ -1,4 +1,14 @@
-import type { AuthOptions, LoginResponse, SignupData, System, User } from './types'
+import type {
+  AdminUser,
+  AuthOptions,
+  LoginResponse,
+  NewUserInput,
+  SignupData,
+  System,
+  SystemInput,
+  User,
+  UserChanges,
+} from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 const TOKEN_KEY = 'central.token'
@@ -89,6 +99,26 @@ export const authApi = {
   me: () => request<User>('/auth/me'),
 }
 
+const byId = (base: string, id: string) => `${base}/${encodeURIComponent(id)}`
+
 export const systemsApi = {
   mine: () => request<System[]>('/systems/mine'),
+  // Administração
+  list: () => request<System[]>('/systems'),
+  create: (data: SystemInput) => request<System>('/systems', { method: 'POST', json: data }),
+  update: (id: string, data: Partial<SystemInput>) =>
+    request<System>(byId('/systems', id), { method: 'PATCH', json: data }),
+  remove: (id: string) => request<void>(byId('/systems', id), { method: 'DELETE' }),
+}
+
+/** Administração de usuários (só administradores). */
+export const usersApi = {
+  list: () => request<AdminUser[]>('/users'),
+  create: (data: NewUserInput) => request<AdminUser>('/users', { method: 'POST', json: data }),
+  update: (id: string, data: UserChanges) =>
+    request<AdminUser>(byId('/users', id), { method: 'PATCH', json: data }),
+  /** Substitui a lista de sistemas liberados. */
+  setSystems: (id: string, systemIds: string[]) =>
+    request<AdminUser>(`${byId('/users', id)}/systems`, { method: 'PUT', json: { systemIds } }),
+  remove: (id: string) => request<void>(byId('/users', id), { method: 'DELETE' }),
 }

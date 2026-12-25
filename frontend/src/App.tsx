@@ -1,7 +1,12 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
+import { RequireAdmin } from './auth/RequireAdmin'
 import { RequireAuth } from './auth/RequireAuth'
+import { AppShell } from './components/AppShell'
 import { AuthLayout } from './components/AuthLayout'
+import { AdminLayout } from './pages/admin/AdminLayout'
+import { SystemsAdminPage } from './pages/admin/SystemsAdminPage'
+import { UsersAdminPage } from './pages/admin/UsersAdminPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { SignupPage } from './pages/SignupPage'
@@ -15,14 +20,29 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/criar-conta" element={<SignupPage />} />
           </Route>
+
           <Route
-            path="/"
             element={
               <RequireAuth>
-                <HomePage />
+                <AppShell />
               </RequireAuth>
             }
-          />
+          >
+            <Route path="/" element={<HomePage />} />
+            <Route
+              path="/admin"
+              element={
+                <RequireAdmin>
+                  <AdminLayout />
+                </RequireAdmin>
+              }
+            >
+              <Route index element={<Navigate to="usuarios" replace />} />
+              <Route path="usuarios" element={<UsersAdminPage />} />
+              <Route path="sistemas" element={<SystemsAdminPage />} />
+            </Route>
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

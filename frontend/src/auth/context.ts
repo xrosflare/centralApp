@@ -10,6 +10,8 @@ export interface AuthContextValue {
   state: AuthState
   login: (login: string, password: string) => Promise<void>
   signup: (data: SignupData) => Promise<void>
+  /** Atualiza os dados do usuário logado (ex.: editou a própria conta na administração). */
+  updateUser: (user: User) => void
   logout: () => void
 }
 

@@ -1,0 +1,112 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  min-height: 4rem;
+  padding: 0.75rem clamp(1.25rem, 4vw, 2.5rem);
+  border-bottom: 1px solid var(--chrome-edge);
+  background: var(--chrome);
+  color: var(--on-chrome);
+}
+
+.home {
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home:focus-visible,
+.navLink:focus-visible,
+.logout:focus-visible {
+  outline-color: var(--on-chrome);
+}
+
+/* Navegação: a seção atual ganha a lâmpada âmbar embaixo. */
+.nav {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  margin-left: 1rem;
+}
+
+.navLink {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--on-chrome) 72%, transparent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navLink:hover,
+.navLink[aria-current='page'] {
+  color: var(--on-chrome);
+}
+
+.navLink[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--signal);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.identity {
+  display: grid;
+  justify-items: end;
+  line-height: 1.25;
+}
+
+.userName {
+  font-weight: 600;
+}
+
+.role {
+  color: color-mix(in srgb, var(--on-chrome) 70%, transparent);
+  font-size: var(--text-sm);
+}
+
+.logout {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--on-chrome) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout:hover {
+  border-color: var(--on-chrome);
+}
+
+/* Em telas médias, a navegação desce para uma segunda linha. */
+@media (max-width: 52rem) {
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 -0.75rem;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 36rem) {
+  .identity {
+    display: none;
+  }
+
+  .account {
+    gap: 0.75rem;
+  }
+}

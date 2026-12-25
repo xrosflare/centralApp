@@ -22,6 +22,39 @@ export interface System {
   updatedAt: string
 }
 
+/** Usuário como a administração vê: com os sistemas liberados. */
+export interface AdminUser extends User {
+  systems: { id: string; name: string }[]
+}
+
+export interface NewUserInput {
+  name: string
+  username?: string
+  email: string
+  password: string
+  role: UserRole
+  isActive: boolean
+  systemIds: string[]
+}
+
+export interface UserChanges {
+  name?: string
+  /** `null` remove o nome de usuário (o login passa a ser só pelo e-mail). */
+  username?: string | null
+  email?: string
+  password?: string
+  role?: UserRole
+  isActive?: boolean
+}
+
+export interface SystemInput {
+  name: string
+  url: string
+  description: string | null
+  iconUrl: string | null
+  isActive: boolean
+}
+
 export interface SignupData {
   name: string
   username: string

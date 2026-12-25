@@ -1,0 +1,61 @@
+.dialog {
+  width: min(calc(100% - 2rem), 42rem);
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--steel);
+  color: var(--ink);
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Coluna: cabeçalho fixo, corpo com rolagem e rodapé fixo (definidos por quem usa). */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--text-lg);
+  font-stretch: 110%;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.close:hover {
+  background: var(--panel);
+  color: var(--ink);
+}
