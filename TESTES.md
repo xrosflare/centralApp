@@ -65,11 +65,18 @@ Teste o que a pessoa usuária ou quem chama a API percebe, não detalhes interno
 | Chamada em `api/client.ts` | `api/client.test.ts` com `fetch` falso: URL, método, corpo, `credentials` e a mensagem de erro que a tela mostra. |
 | Componente ou página | `*.test.tsx` com a Testing Library: o que a pessoa vê e faz (papel, rótulo, texto), não classes CSS nem estado interno. Cliques e digitação com `userEvent.setup()` (ex.: `components/PasswordField.test.tsx`). |
 | Rota protegida ou tela que depende da sessão | `renderWithAuth` e `fakeUser` de `src/test/auth.tsx`: sessão falsa, roteador em memória e avisos (ex.: `auth/RequireAdmin.test.tsx`). |
-| Tela que avisa o resultado (toast) | procure o texto dentro de `getByRole('region', { name: 'Notificações' })` (ex.: `pages/admin/UsersAdminPage.test.tsx`). |
+| Tela que avisa o resultado (toast) | procure o texto dentro de `getByRole('region', { name: 'Notificações' })` e confira a cor pelo `data-kind` do item (`success`, `warning`, `error`, `loading`) (ex.: `pages/admin/UsersAdminPage.test.tsx`). Em erro, confira a mensagem ao lado do campo e o aviso vermelho. |
+| Ação lenta (espera âmbar que vira verde ou vermelha) | `vi.useFakeTimers()` e avance `SLOW_ACTION_MS` com a resposta da API presa numa promessa; depois a solte e confira que é o mesmo item (ex.: `auth/AuthProvider.test.tsx`). |
 
 Telas que buscam dados não acessam a rede: troque o `fetch` por uma API falsa
 com `stubApi` de `src/test/api.ts` (responde por `'POST /api/users'` e falha
 em chamada não prevista), ou o módulo com `vi.mock('../api/client', ...)`.
+Para simular uma API lenta, a rota do `stubApi` devolve uma promessa que o
+teste resolve quando quiser.
+
+O jsdom esconde elementos com o atributo `popover`, mas não sabe abri-los:
+por isso os avisos só recebem `popover` quando o navegador tem
+`showPopover`.
 
 ## Como escrever
 

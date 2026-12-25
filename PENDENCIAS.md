@@ -30,9 +30,10 @@ do produto: é o que ficou para trás, anotado para não se perder.
   *Origem:* criação do TESTES.md (2026-12-25).
 - [ ] **Testes do frontend que já existia** (testes). Já têm testes
   `lib/format`, `api/client`, `PasswordField`, `RequireAuth`, `RequireAdmin`,
-  `AuthProvider`, `AppShell`, os avisos e, nas telas de cadastro e de
-  administração, o aviso de criar e excluir. Faltam a tela de login, a de
-  início, a edição nos diálogos de usuário e sistema (erros, liberação de
+  `AuthProvider`, `AppShell`, os avisos, o erro de senha no login e, nas
+  telas de cadastro e de administração, o aviso de criar e excluir e o erro
+  de e-mail repetido. Faltam o login que dá certo levando à página pedida, a
+  tela de início, a edição nos diálogos de usuário e sistema (liberação de
   sistemas, proteções do próprio admin), o erro e o "Tentar de novo" do
   `useAdminData`, o `ThemeToggle` e o `useTheme`.
   *Origem:* criação do TESTES.md (2026-12-25).

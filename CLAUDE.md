@@ -80,8 +80,14 @@ resolver um item, tire-o da lista no mesmo PR.
 
 - Chamadas à API passam por `src/api/client.ts`; a sessão fica em `src/auth/`.
 - Use os tokens de `src/index.css` (cores, escala tipográfica, raios). A
-  identidade é um painel de comutação: aço claro, azul-marinho e âmbar só para
-  estados ativos/foco. Fonte única: Archivo variável (eixo de largura).
+  identidade é um painel de comutação em aço claro e azul-marinho, com luzes
+  de status. Fonte única: Archivo variável (eixo de largura).
+- Cores de status, iguais em qualquer lugar: **verde neon** (`--ok`) é tudo
+  certo (sucesso, ativo, selecionado, ligado, aba atual); **âmbar**
+  (`--attention`) é atenção ou instabilidade (espera longa, sessão
+  encerrada, a linha de atividade do cabeçalho); **vermelho** (`--danger`,
+  `--danger-on-chrome`) é erro. Sobre a superfície clara, aros e sublinhados
+  verdes usam `--ok-mark`, porque o neon some no fundo claro.
 - Há modo escuro (`:root[data-theme='dark']` redefine os tokens). Nada de cor
   fixa em CSS de componente: use as variáveis. Cabeçalho e lado da marca usam
   `--chrome`/`--on-chrome`, escuros nos dois temas. O tema fica em
@@ -95,11 +101,20 @@ resolver um item, tire-o da lista no mesmo PR.
 - Diálogos usam `components/Dialog.tsx` (`<dialog>` nativo: foco preso, Esc
   fecha, foco volta a quem abriu). Campos reutilizam `components/Form.module.css`
   e `PasswordField`.
-- Resposta visual: o resultado de uma ação (criou, salvou, excluiu, saiu,
-  sessão encerrada) vira aviso com `useToast()` (`src/toast/`). Erro de
-  formulário fica ao lado do campo, e o botão em andamento fica desabilitado
-  e diz o que está fazendo ("Salvando…"). A linha âmbar do cabeçalho
+- Resposta visual: toda ação (criar, salvar, excluir, sair, criar conta)
+  passa por `toast.action(promessa, { loading, success, error })` de
+  `useToast()` (`src/toast/`). Se passar de 1 s, aparece o aviso âmbar de
+  espera, e o mesmo aviso vira verde ou vermelho no fim; rápida, mostra só o
+  resultado. Use `failure('Não foi possível …')` de `src/toast/failure.ts` no
+  `error`: ele mostra o motivo da API e deixa o 401 com o aviso âmbar de
+  sessão encerrada. Erro de formulário aparece ao lado do campo **e** num
+  aviso vermelho (no login também). O botão em andamento fica desabilitado e
+  diz o que está fazendo ("Salvando…"). A linha âmbar do cabeçalho
   (`useApiBusy`) mostra chamadas lentas sozinha.
+- Os avisos ficam no canto superior direito, logo abaixo do cabeçalho (o
+  `AppShell` publica a borda dele em `--header-bottom`), na camada do topo
+  (popover), por cima de diálogos abertos. Entram deslizando e a lâmpada
+  pisca duas vezes; com `prefers-reduced-motion`, só aparecem.
 - Mantenha responsivo, com foco visível por teclado e `prefers-reduced-motion`.
 
 ## Contas e login
