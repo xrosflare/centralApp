@@ -24,4 +24,5 @@ Nenhuma lição ativa.
 - [`git mv` entrou no commit errado](git-mv-entra-no-commit-seguinte.md): antes de cada commit, `git diff --cached --stat` e só os arquivos da etapa.
 - [Conflito ao testar commit antigo com stash](git-testar-commit-antigo-sem-stash.md): teste outro commit numa `git worktree`, sem mexer na árvore de trabalho; junção de `node_modules` sai com `rmdir`, nunca `rm -rf`.
 - [`sed` mudou a interface errada](ferramentas-sed-em-codigo.md): em TypeScript, edite com substituição exata e contexto único, e veja o `git diff` antes de seguir.
+- [Python gravou CRLF no Windows](ferramentas-python-crlf-no-windows.md): script Python grava com `newline='\n'`; confira com `git ls-files --eol`.
 - [Capturas de tela na raiz do repositório](ferramentas-arquivos-de-verificacao-no-repo.md): roteiros de verificação gravam fora do repositório; rode `git status` depois deles.
