@@ -62,10 +62,12 @@
   color: var(--muted);
 }
 
+/* min-width: sem ele, a busca não encolhe abaixo de 18rem nas telas estreitas. */
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 /* Largura fixa com teto: porcentagem aqui faria a barra quebrar sem necessidade. */
@@ -173,8 +175,11 @@
   margin-top: 0.5rem;
 }
 
-/* Tabela: a mesma moldura do painel. Em telas estreitas, rola de lado. */
+/* Tabela: a mesma moldura do painel. Em telas estreitas, rola de lado.
+   position: sem ela, os textos só para leitores de tela (absolutos) escapam da
+   rolagem da tabela e alargam a página. */
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -323,6 +328,8 @@
 
 .footerEnd {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
   margin-left: auto;
 }
