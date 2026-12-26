@@ -3,6 +3,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccessModule } from './access/access.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import './auth/authentication.types.js';
 import { SESSION_COOKIE } from './auth/session-auth.provider.js';
@@ -57,6 +58,7 @@ import { UsersModule } from './users/users.module.js';
     AuthorizationModule.forRoot(),
     RateLimitModule,
 
+    AccessModule,
     UsersModule,
     SystemsModule,
     AuthModule,

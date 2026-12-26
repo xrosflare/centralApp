@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PasswordHasher, SignInService } from '@nestjs/authentication';
+import { AccessChanges } from '../access/access-changes.js';
 import type { Env } from '../config/env.js';
 import { toUserResponse, type UserResponse } from '../users/user.response.js';
 import { UsersService } from '../users/users.service.js';
@@ -34,6 +35,7 @@ export class AuthService {
     private readonly passwordHasher: PasswordHasher,
     private readonly signIn: SignInService,
     private readonly config: ConfigService<Env, true>,
+    private readonly access: AccessChanges,
   ) {}
 
   options(): AuthOptions {
@@ -85,11 +87,13 @@ export class AuthService {
   }
 
   /**
-   * Encerra a sessão deste navegador: apaga a linha no banco e o cookie. Sem
-   * sessão (cookie vencido ou ausente) não há o que encerrar, e tudo bem.
+   * Encerra a sessão deste navegador (a linha no banco e o cookie) e, com ela,
+   * a das aplicações integradas abertas por aqui. Sem sessão (cookie vencido ou
+   * ausente) não há o que encerrar, e tudo bem.
    */
   async logout(): Promise<void> {
     await this.signIn.signOut();
+    await this.access.changed();
   }
 
   private signupEnabled(): boolean {

@@ -7,6 +7,7 @@ import {
 import { PasswordHasher } from '@nestjs/authentication';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { AccessChanges } from '../access/access-changes.js';
 import {
   isPgError,
   pgConstraint,
@@ -38,6 +39,7 @@ export class UsersService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly passwordHasher: PasswordHasher,
+    private readonly access: AccessChanges,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -203,6 +205,8 @@ export class UsersService {
         this.users.update({ id }, changes),
       );
       if (!affected) throw new NotFoundException('Usuário não encontrado');
+      // Desativar ou rebaixar derruba, na hora, as aplicações abertas.
+      await this.access.changed();
     }
     return this.findOne(id);
   }
@@ -215,6 +219,7 @@ export class UsersService {
     }
     const { affected } = await this.users.delete({ id });
     if (!affected) throw new NotFoundException('Usuário não encontrado');
+    await this.access.changed();
   }
 
   /** Substitui a lista de sistemas que o usuário pode acessar. */
@@ -242,6 +247,8 @@ export class UsersService {
         await relation.addAndRemove(toAdd, toRemove);
       }),
     );
+    // Quem perdeu o acesso a um sistema sai dele na hora.
+    await this.access.changed();
     return this.findOne(id);
   }
 
