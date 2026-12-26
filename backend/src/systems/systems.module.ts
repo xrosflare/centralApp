@@ -8,5 +8,6 @@ import { SystemsService } from './systems.service.js';
   imports: [TypeOrmModule.forFeature([System])],
   controllers: [SystemsController],
   providers: [SystemsService],
+  exports: [SystemsService],
 })
 export class SystemsModule {}

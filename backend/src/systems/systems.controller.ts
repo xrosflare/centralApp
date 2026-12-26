@@ -7,17 +7,24 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { AdminPolicy } from '../auth/admin.policy.js';
 import { idParam } from '../common/schemas.js';
 import { User } from '../users/user.entity.js';
-import type { SystemResponse } from './system.response.js';
+import type {
+  AdminSystemResponse,
+  IntegrationResult,
+  SystemResponse,
+} from './system.response.js';
 import {
   createSystemSchema,
+  integrationSchema,
   updateSystemSchema,
   type CreateSystemDto,
+  type IntegrationDto,
   type UpdateSystemDto,
 } from './systems.schemas.js';
 import { SystemsService } from './systems.service.js';
@@ -36,21 +43,21 @@ export class SystemsController {
   }
 
   @Get()
-  findAll(): Promise<SystemResponse[]> {
+  findAll(): Promise<AdminSystemResponse[]> {
     return this.systems.findAll();
   }
 
   @Get(':id')
   findOne(
     @Param('id', { schema: idParam }) id: string,
-  ): Promise<SystemResponse> {
+  ): Promise<AdminSystemResponse> {
     return this.systems.findOne(id);
   }
 
   @Post()
   create(
     @Body({ schema: createSystemSchema }) body: CreateSystemDto,
-  ): Promise<SystemResponse> {
+  ): Promise<AdminSystemResponse> {
     return this.systems.create(body);
   }
 
@@ -58,7 +65,7 @@ export class SystemsController {
   update(
     @Param('id', { schema: idParam }) id: string,
     @Body({ schema: updateSystemSchema }) body: UpdateSystemDto,
-  ): Promise<SystemResponse> {
+  ): Promise<AdminSystemResponse> {
     return this.systems.update(id, body);
   }
 
@@ -66,5 +73,33 @@ export class SystemsController {
   @HttpCode(204)
   remove(@Param('id', { schema: idParam }) id: string): Promise<void> {
     return this.systems.remove(id);
+  }
+
+  /**
+   * Liga o login único (e devolve as credenciais, uma única vez) ou muda os
+   * endereços de um sistema já integrado.
+   */
+  @Put(':id/integration')
+  setIntegration(
+    @Param('id', { schema: idParam }) id: string,
+    @Body({ schema: integrationSchema }) body: IntegrationDto,
+  ): Promise<IntegrationResult> {
+    return this.systems.setIntegration(id, body);
+  }
+
+  /** Troca o segredo: o anterior deixa de valer na hora. */
+  @Post(':id/integration/secret')
+  renewSecret(
+    @Param('id', { schema: idParam }) id: string,
+  ): Promise<IntegrationResult> {
+    return this.systems.renewSecret(id);
+  }
+
+  /** Desliga o login único: o sistema volta a ser só um link. */
+  @Delete(':id/integration')
+  removeIntegration(
+    @Param('id', { schema: idParam }) id: string,
+  ): Promise<AdminSystemResponse> {
+    return this.systems.removeIntegration(id);
   }
 }
