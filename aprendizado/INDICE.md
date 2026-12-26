@@ -20,7 +20,7 @@ Nenhuma lição ainda.
 
 ## Testes e banco
 
-Nenhuma lição ativa.
+- [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; teste que ora passa, ora falha com o mesmo código é interferência, não azar.
 
 ## Git e ferramentas
 
