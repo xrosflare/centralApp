@@ -110,8 +110,10 @@
   color: var(--ink);
 }
 
+/* Altura mínima, não fixa: em 280 px o texto pode ocupar duas linhas. */
 .submit {
-  height: 2.875rem;
+  min-height: 2.875rem;
+  padding: 0.5rem 1rem;
   margin-top: 0.25rem;
   border: 0;
   border-radius: var(--radius-sm);
@@ -145,10 +147,14 @@
 .secondary {
   display: grid;
   place-items: center;
-  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  text-align: center;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--ink);
+  cursor: pointer;
   font-weight: 650;
   font-stretch: 110%;
   text-decoration: none;
@@ -157,6 +163,22 @@
 .secondary:hover {
   border-color: var(--ink);
   background: var(--panel);
+}
+
+.secondary:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+/* Tela de passagem: nada a fazer, só esperar. */
+.passing {
+  color: var(--muted);
+}
+
+.who {
+  color: var(--ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .notice {

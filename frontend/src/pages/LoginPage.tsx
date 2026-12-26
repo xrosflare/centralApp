@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client'
+import { ContinueLogin } from '../auth/ContinueLogin'
 import { useAuth } from '../auth/context'
+import { pendingLogin } from '../auth/continue'
 import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
@@ -20,7 +22,10 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  const continueTo = pendingLogin(location.search)
+
   if (state.status === 'authenticated') {
+    if (continueTo) return <ContinueLogin to={continueTo} />
     return <Navigate to={redirectTarget(location.state)} replace />
   }
 
@@ -43,7 +48,11 @@ export function LoginPage() {
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.heading}>
         <h2 className={styles.title}>Entrar</h2>
-        <p className={styles.subtitle}>Use seu usuário ou e-mail e a senha cadastrados na Central.</p>
+        <p className={styles.subtitle}>
+          {continueTo
+            ? 'Entre com a sua conta da Central para abrir o sistema.'
+            : 'Use seu usuário ou e-mail e a senha cadastrados na Central.'}
+        </p>
       </div>
 
       {error && (
@@ -84,7 +93,11 @@ export function LoginPage() {
         <div className={styles.switchAccount}>
           <p>Ainda não tem uma conta?</p>
           {/* Leva junto a página que pediu o login, para voltar a ela depois do cadastro. */}
-          <Link to="/criar-conta" state={location.state} className={styles.secondary}>
+          <Link
+            to={{ pathname: '/criar-conta', search: location.search }}
+            state={location.state}
+            className={styles.secondary}
+          >
             Criar conta
           </Link>
         </div>
