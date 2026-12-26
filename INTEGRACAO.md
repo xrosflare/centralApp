@@ -1,17 +1,15 @@
 # Integração de aplicações com a Central (login único)
 
-> **Status: planejado.** Hoje a Central é só o portal: lista os sistemas
-> liberados para o usuário e abre a URL de cada um. O login único descrito aqui
-> ainda não existe; o primeiro passo (sessão revogável no servidor, em cookie)
-> já está pronto. A seção [O que falta na Central](#o-que-falta-na-central)
-> diz o que construir. Este arquivo é o contrato entre a Central e as
-> aplicações apontadas por ela: uma mudança aqui vale para as duas pontas.
+> **Status: em uso.** A Central já é o provedor de login descrito aqui (veja
+> [Como a Central faz a parte dela](#como-a-central-faz-a-parte-dela)). Este
+> arquivo é o contrato entre a Central e as aplicações apontadas por ela: uma
+> mudança aqui vale para as duas pontas.
 
 ## Dois tipos de sistema
 
 | Tipo | Como funciona | Login |
 | --- | --- | --- |
-| **Link** (como hoje) | A Central só abre a URL da aplicação. | Fica a cargo da aplicação, que pode nem ter login. |
+| **Link** | A Central só abre a URL da aplicação. | Fica a cargo da aplicação, que pode nem ter login. |
 | **Integrado** | A aplicação não tem login próprio: quem diz quem é o usuário é a Central. | Login único e saída única com a Central. |
 
 Os sistemas do tipo link continuam funcionando sem mudança nenhuma.
@@ -56,7 +54,8 @@ sequenceDiagram
 ```
 
 Se o usuário já entrou na Central, a senha não é pedida de novo: ele clica no
-sistema no portal e já entra.
+sistema no portal e já entra. Se o sistema não está liberado para ele, a Central
+mostra a tela "Este sistema não está liberado para você" e não emite nada.
 
 ### Quando o login cai
 
@@ -80,23 +79,35 @@ Dois mecanismos, os dois obrigatórios:
   sessão local e devolve a URL de saída da Central (`end_session_endpoint`,
   com `id_token_hint` e `post_logout_redirect_uri`). O navegador vai até a
   Central, que encerra a sessão central e avisa as outras aplicações, como no
-  aviso imediato acima.
+  aviso imediato acima. O `id_token_hint` é obrigatório: sem ele, a Central não
+  sai nem pergunta, só mostra o portal (um site qualquer não pode derrubar o
+  login de alguém com um link).
 - **Na Central:** a Central encerra a sessão e avisa todas as aplicações em que
   ela entrou.
+
+A renovação do token, feita enquanto a pessoa usa a aplicação, conta como uso da
+Central: quem passa a tarde numa aplicação não perde a sessão da Central por
+ficar sem mexer nela (`SESSION_IDLE_TTL`). A validade máxima desde o login
+(`SESSION_ABSOLUTE_TTL`) continua valendo para tudo.
 
 ## O que cada aplicação integrada precisa ter
 
 ### Cadastro na Central
 
-Na administração de sistemas, além de nome, URL, descrição e ícone:
+Em **Administração → Sistemas**, cadastre o sistema (nome, URL, descrição e
+ícone), abra **Editar** e clique em **Ligar login único**. A Central já sugere os
+endereços do modelo padrão, a partir da URL do sistema:
 
-| Campo | Exemplo | Para quê |
+| Campo na tela | Exemplo | Para quê |
 | --- | --- | --- |
-| `client_id` | gerado pela Central | identifica a aplicação |
-| `client_secret` | gerado pela Central, mostrado uma vez | a aplicação prova quem é ao trocar o code |
-| URLs de retorno do login | `http://localhost:8090/api/auth/oidc/central/callback` | lista exata; a Central recusa qualquer outra |
-| URLs de retorno da saída | `http://localhost:8090/` | para onde o navegador volta depois de sair |
-| URL do aviso de saída | `http://localhost:8090/api/auth/backchannel-logout` | onde a Central avisa que a sessão acabou |
+| Retorno do login | `http://localhost:8090/api/auth/oidc/central/callback` | lista exata; a Central recusa qualquer outro. Em desenvolvimento, acrescente o do Vite (`http://localhost:5183/…`) |
+| Retorno da saída | `http://localhost:8090/saiu` | para onde o navegador volta depois de sair |
+| Aviso de saída | `http://localhost:8090/api/auth/backchannel-logout` | onde a Central avisa que a sessão acabou |
+
+Ao ligar, a Central gera o `client_id` e o `client_secret` e mostra os dois **uma
+vez**, prontos para colar no `.env` da aplicação. Perdeu o segredo? **Gerar novo
+segredo** troca, e o anterior deixa de valer na hora. Depois, libere o sistema
+para quem vai usar, em **Administração → Usuários**.
 
 ### Variáveis de ambiente do backend
 
@@ -105,9 +116,10 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
 | Variável | Exemplo | O que é |
 | --- | --- | --- |
 | `CENTRAL_ISSUER` | `http://localhost:8080` | Endereço público da Central (o `iss` dos tokens). Obrigatória. |
-| `CENTRAL_CLIENT_ID` | `agenda` | Gerado no cadastro do sistema na Central. Obrigatória. |
+| `CENTRAL_CLIENT_ID` | `agenda-1a2b3c4d` | Gerado no cadastro do sistema na Central. Obrigatória. |
 | `CENTRAL_CLIENT_SECRET` | (segredo) | Gerado no cadastro e mostrado uma vez. Obrigatória; nunca vai para o git. |
 | `APP_URL` | `http://localhost:8090` | Endereço público da aplicação, usado para montar a URL de retorno. Obrigatória. |
+| `LOCALHOST_GATEWAY` | `host.docker.internal` | Só em container na mesma máquina: por onde se chega ao `localhost` do computador (veja [Rodando tudo na mesma máquina](#rodando-tudo-na-mesma-máquina)). Vazia fora do Docker. |
 
 ### Backend
 
@@ -129,7 +141,8 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
 - **`POST /api/auth/backchannel-logout`**: rota pública, mas que só aceita um
   logout token válido. Ele precisa ter assinatura pelo JWKS da Central, `iss`
   igual a `CENTRAL_ISSUER`, `aud` igual ao `client_id`, `iat` recente, o evento
-  `http://schemas.openid.net/event/backchannel-logout` e nenhum `nonce`. A rota
+  `http://schemas.openid.net/event/backchannel-logout` e nenhum `nonce`. O
+  cabeçalho dele traz `typ: logout+jwt`, que o separa de um ID token. A rota
   apaga todas as sessões com aquele `sid` (ou todas as do `sub`, se o token
   vier sem `sid`). A aplicação escreve esta rota, porque o pacote não
   implementa o back-channel logout.
@@ -145,7 +158,14 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
 - **Sem tela de login:** sem sessão, o frontend navega para
   `/api/auth/oidc/central/login?redirectTo=<página atual>`.
 - **Qualquer 401 da API** faz o mesmo. A Central decide se precisa pedir a senha.
+- **Trava contra ida e volta sem fim:** se o navegador recusar o cookie, a Central
+  devolve a pessoa na hora e ela volta para a Central, para sempre. Ponha uma
+  marca no `redirectTo` (ex.: `/#entrou`): chegar com a marca e sem sessão mostra
+  uma explicação, em vez de tentar de novo.
 - **"Sair"** chama `POST /api/auth/logout` e navega para a URL devolvida.
+- **Uma página pública `/saiu`**, o retorno da saída: diz que a pessoa saiu e tem
+  um botão "Entrar de novo". Se a volta fosse para a página inicial, ela
+  mandaria a pessoa direto para o login, sem dizer que a saída deu certo.
 - **Um link "Voltar para a Central"** no cabeçalho.
 
 ### Testes
@@ -220,37 +240,37 @@ própria rede. Só as portas publicadas no computador precisam ser únicas.
   logins ao mesmo tempo no mesmo navegador podem atrapalhar um ao outro (basta
   tentar de novo). Com um domínio para cada aplicação, isso deixa de acontecer.
 - **O `issuer` é uma URL só,** a mesma para o navegador e para o backend da
-  aplicação. Dentro de um container, `localhost` é o próprio container: o
-  backend da aplicação precisa alcançar a Central pelo mesmo endereço que o
-  navegador usa (por exemplo, uma rede Docker compartilhada com o nome resolvido
-  igual nos dois lados). O mesmo vale para a Central chamar a URL de aviso de
-  saída da aplicação. Isso se decide ao implementar.
+  aplicação: `http://localhost:8080`. Só que, dentro de um container,
+  `localhost` é o próprio container. Por isso as duas pontas têm a variável
+  `LOCALHOST_GATEWAY`: com `host.docker.internal`, o backend troca **só o
+  endereço da conexão** quando a URL é de `localhost`, e a chamada sai do
+  container para o computador. A URL que vai nos tokens, e que é conferida, não
+  muda. No `docker-compose.yml`, o serviço precisa de
+  `extra_hosts: ["host.docker.internal:host-gateway"]` (no Docker Desktop o nome
+  já existe; no Linux, não). Vale para a aplicação chamar a Central e para a
+  Central chamar o aviso de saída da aplicação.
 - **`http` só no `localhost`.** O pacote recusa `http` em outros endereços.
   Numa VPS, tudo em `https`.
 
-## O que falta na Central
+## Como a Central faz a parte dela
 
-Ordem sugerida. Cada passo vem com testes, como pede o [TESTES.md](TESTES.md):
+| Parte | Onde |
+| --- | --- |
+| Provedor OpenID Connect (biblioteca certificada `oidc-provider`): `/.well-known/openid-configuration` e `/oidc/authorize`, `token`, `userinfo`, `jwks` e `logout` | `backend/src/oidc/oidc-provider.service.ts` |
+| Passagem pelas telas: login, "sem acesso" e "problema no login" | `backend/src/oidc/oidc.controller.ts`, `frontend/src/pages/` |
+| Tokens e códigos no banco, presos à sessão da Central: sessão encerrada, tudo o que saiu dela deixa de valer | `backend/src/oidc/oidc.store.ts`, `central-sessions.service.ts` |
+| Chaves ES256: criadas sozinhas, cifradas no banco com `OIDC_SECRET`, trocadas a cada 90 dias | `backend/src/oidc/signing-keys.service.ts` |
+| Aviso de saída, na hora e numa varredura por minuto (sessão que venceu sozinha) | `backend/src/oidc/logout-notices.service.ts` |
+| Quem avisa que algo mudou: saída, usuário desativado ou excluído, acesso tirado, sistema inativado | `backend/src/access/access-changes.ts` |
+| Cadastro do login único; o segredo fica só como hash | `backend/src/systems/`, `frontend/src/pages/admin/IntegrationDialog.tsx` |
 
-1. **Sessão revogável (pronto).** A sessão fica no servidor (sessões do
-   `@nestjs/authentication`, tabela `sessions` no PostgreSQL), no cookie
-   `HttpOnly` `__Host-central_sid`. `POST /api/auth/logout` a encerra na hora,
-   e ela também acaba depois de `SESSION_IDLE_TTL` sem uso ou de
-   `SESSION_ABSOLUTE_TTL` desde o login. É esse cookie que o `/authorize` vai
-   ler, porque ele é uma navegação do navegador.
-2. **Chaves de assinatura assimétricas** (ES256 ou RS256), publicadas num JWKS
-   e com rotação. A chave privada fica só na Central.
-3. **Provedor OpenID Connect:** discovery
-   (`/.well-known/openid-configuration`), `authorize`, `token`, `jwks`,
-   `userinfo`, `end_session` e back-channel logout. Usar uma biblioteca de
-   provedor certificada (ex.: `oidc-provider`), nunca escrever o protocolo à mão.
-4. **Cadastro de clientes** na administração de sistemas, com os campos da
-   tabela acima. O segredo é guardado como hash e mostrado uma vez.
-5. **Regras de acesso:** o `authorize` só emite o código para usuário ativo e
-   com o sistema liberado. Desativar o usuário ou tirar o acesso dele dispara o
-   aviso de saída nas sessões afetadas.
-6. **Portal:** o card de um sistema integrado abre a aplicação normalmente, e
-   ela mesma inicia o login. Sair na Central dispara os avisos.
+O que vale para toda aplicação integrada:
 
-Variáveis novas na Central (chaves, issuer) seguem a lista de lugares do
-[CLAUDE.md](CLAUDE.md#variáveis-de-ambiente).
+- **escopos:** `openid`, `profile` (nome e usuário) e `email`. Peça só o que usa;
+- **autenticação do cliente:** `client_secret_basic` ou `client_secret_post`, sempre com PKCE;
+- **prazos:** código 1 minuto; token de acesso e ID token 5 minutos; refresh token
+  enquanto a sessão da Central valer, sem trocar a cada uso;
+- **renovação recusada** é `400 invalid_grant`: a aplicação encerra a sessão. Erro
+  de rede ou 5xx não é recusa;
+- **aviso de saída:** espera 200 ou 204 em até 2,5 segundos e não tenta de novo;
+  quem perdeu o aviso descobre na revalidação.

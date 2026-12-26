@@ -143,17 +143,28 @@ resolver um item, tire-o da lista no mesmo PR.
 
 ## Integração de aplicações (login único)
 
-A Central também vai ser o login das outras aplicações do autor: elas não têm
-login próprio, entram pela Central e saem junto quando a sessão dela acaba. O
-contrato está em [INTEGRACAO.md](INTEGRACAO.md). Ele ainda está **planejado,
-sem implementação**.
+A Central também é o login das outras aplicações do autor: elas não têm login
+próprio, entram pela Central (OpenID Connect) e saem junto quando a sessão dela
+acaba. O contrato, e onde fica cada parte, está em
+[INTEGRACAO.md](INTEGRACAO.md).
 
 - Ao mexer em login, sessão, tokens ou cadastro de sistemas, leia o contrato
   antes e não o quebre. Se precisar mudá-lo, atualize o `INTEGRACAO.md` no
   mesmo PR.
 - Ao criar uma aplicação que será apontada pela Central, siga a seção "O que
   cada aplicação integrada precisa ter".
-- Sistemas do tipo link, que só abrem a URL, continuam funcionando como hoje.
+- Sistemas do tipo link só abrem a URL e não têm `client_id`.
+- O protocolo é da biblioteca `oidc-provider`: configure-a em
+  `src/oidc/oidc-provider.service.ts`, nunca escreva um endpoint à mão.
+- Tudo o que o provedor guarda (`oidc.store.ts`) está preso à sessão da Central
+  e só vale enquanto ela valer. O id vai para o banco como hash.
+- Mudou quem pode entrar (saída, usuário, liberação, sistema)? Chame
+  `AccessChanges.changed()` no fim da operação: é o que dispara o aviso de saída.
+- O segredo de um sistema aparece uma vez, na resposta que o criou. Não o
+  devolva em outra rota nem o escreva em log.
+- `?continuar=` (login, cadastro e `/sem-acesso`) só aceita
+  `/api/oidc/interaction/<id>` (`src/auth/continue.ts`): não o abra para outros
+  destinos.
 
 ## Portas e nomes reservados
 
