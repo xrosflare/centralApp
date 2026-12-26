@@ -532,6 +532,64 @@
   overflow-wrap: anywhere;
 }
 
+/* Login único: estado, endereços e credenciais. */
+.integrationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+/* Frase longa ao lado da lâmpada: em tela estreita, quebra em vez de vazar. */
+.integrationRow .lamp {
+  white-space: normal;
+}
+
+.integrationRow .lamp::before {
+  flex: none;
+}
+
+.integrationIntro {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.integrationActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Um endereço por linha: linha comprida rola em vez de quebrar e parecer duas. */
+.addresses {
+  min-height: 4.25rem;
+  overflow-x: auto;
+}
+
+.code {
+  display: block;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.attention {
+  padding: 0.75rem 0.875rem;
+  border-left: 3px solid var(--attention);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--panel);
+  font-size: 0.9375rem;
+}
+
 /* Prévia do sistema como aparece na tela inicial. */
 .preview {
   margin: 0;

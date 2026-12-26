@@ -1,6 +1,9 @@
 import type {
+  AdminSystem,
   AdminUser,
   AuthOptions,
+  IntegrationInput,
+  IntegrationResult,
   LoginResponse,
   NewUserInput,
   SignupData,
@@ -132,11 +135,20 @@ const byId = (base: string, id: string) => `${base}/${encodeURIComponent(id)}`
 export const systemsApi = {
   mine: () => request<System[]>('/systems/mine'),
   // Administração
-  list: () => request<System[]>('/systems'),
-  create: (data: SystemInput) => request<System>('/systems', { method: 'POST', json: data }),
+  list: () => request<AdminSystem[]>('/systems'),
+  create: (data: SystemInput) => request<AdminSystem>('/systems', { method: 'POST', json: data }),
   update: (id: string, data: Partial<SystemInput>) =>
-    request<System>(byId('/systems', id), { method: 'PATCH', json: data }),
+    request<AdminSystem>(byId('/systems', id), { method: 'PATCH', json: data }),
   remove: (id: string) => request<void>(byId('/systems', id), { method: 'DELETE' }),
+  /** Liga o login único (a resposta traz as credenciais) ou muda os endereços. */
+  setIntegration: (id: string, data: IntegrationInput) =>
+    request<IntegrationResult>(`${byId('/systems', id)}/integration`, { method: 'PUT', json: data }),
+  /** Troca o segredo: o anterior deixa de valer na hora. */
+  renewSecret: (id: string) =>
+    request<IntegrationResult>(`${byId('/systems', id)}/integration/secret`, { method: 'POST' }),
+  /** Desliga o login único: o sistema volta a ser só um link. */
+  removeIntegration: (id: string) =>
+    request<AdminSystem>(`${byId('/systems', id)}/integration`, { method: 'DELETE' }),
 }
 
 /** Administração de usuários (só administradores). */
