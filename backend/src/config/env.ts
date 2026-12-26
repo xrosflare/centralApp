@@ -1,3 +1,4 @@
+import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
 const csv = z.string().transform((value) =>
@@ -37,6 +38,26 @@ export function durationToMs(value: DurationText): number {
   return Number(value.slice(0, -1)) * DURATION_UNITS[unit];
 }
 
+/** Endereços que são sempre a própria máquina: só neles se aceita `http`. */
+export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set([
+  'localhost',
+  '127.0.0.1',
+  '[::1]',
+]);
+
+/** `https`, ou `http` só na própria máquina (desenvolvimento e uso local). */
+export function isSecureUrl(value: string): boolean {
+  const url = URL.parse(value);
+  if (!url) return false;
+  return (
+    url.protocol === 'https:' ||
+    (url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname))
+  );
+}
+
+/** Usado sem `OIDC_SECRET` fora de produção. Público: não protege nada. */
+const DEV_OIDC_SECRET = 'central-apenas-para-desenvolvimento-local';
+
 /** O pacote grava o último uso da sessão no máximo uma vez por minuto. */
 const SESSION_TOUCH_INTERVAL_MS = 60_000;
 
@@ -75,6 +96,27 @@ const baseEnvSchema = z.object({
 
   /** Permite que qualquer pessoa crie uma conta de usuário comum na tela de login. */
   SIGNUP_ENABLED: z.stringbool().default(false),
+
+  /**
+   * Endereço público da Central: o `iss` dos tokens do login único. É o que o
+   * navegador e as aplicações integradas usam (veja INTEGRACAO.md).
+   */
+  OIDC_ISSUER: z
+    .string()
+    .default('http://localhost:8080')
+    .refine(
+      (value) => isSecureUrl(value) && new URL(value).origin === value,
+      'OIDC_ISSUER deve ser só o endereço, com https:// e sem barra no fim (http:// apenas em localhost)',
+    ),
+  /** Cifra as chaves de assinatura no banco e assina os cookies do login único. */
+  OIDC_SECRET: optional(
+    z.string().min(32, 'OIDC_SECRET precisa de pelo menos 32 caracteres'),
+  ),
+  /**
+   * Nome que leva ao `localhost` do computador quando a API roda num container
+   * (lá dentro, `localhost` é o próprio container). Vazio fora do Docker.
+   */
+  LOCALHOST_GATEWAY: optional(z.string().min(1)),
 });
 
 /**
@@ -108,9 +150,22 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
         'SEED_DEV_USERS cria contas com senhas fracas e não é permitido com NODE_ENV=production',
     });
   }
+  if (!env.OIDC_SECRET || env.OIDC_SECRET === DEV_OIDC_SECRET) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['OIDC_SECRET'],
+      message:
+        'OIDC_SECRET é obrigatório com NODE_ENV=production (gere com: openssl rand -base64 32)',
+    });
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+/** O segredo do login único; fora de produção, um valor fixo se faltar. */
+export function oidcSecret(config: ConfigService<Env, true>): string {
+  return config.get('OIDC_SECRET', { infer: true }) ?? DEV_OIDC_SECRET;
+}
 
 export function validateEnv(raw: Record<string, unknown>): Env {
   const result = envSchema.safeParse(raw);
