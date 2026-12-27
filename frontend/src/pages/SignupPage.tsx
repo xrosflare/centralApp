@@ -2,7 +2,9 @@ import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client'
 import type { SignupData } from '../api/types'
+import { ContinueLogin } from '../auth/ContinueLogin'
 import { useAuth } from '../auth/context'
+import { pendingLogin } from '../auth/continue'
 import { useAuthOptions } from '../auth/options'
 import { redirectTarget } from '../auth/redirect'
 import { PasswordField } from '../components/PasswordField'
@@ -24,6 +26,8 @@ export function SignupPage() {
   const [pending, setPending] = useState(false)
 
   if (state.status === 'authenticated') {
+    const continueTo = pendingLogin(location.search)
+    if (continueTo) return <ContinueLogin to={continueTo} />
     return <Navigate to={redirectTarget(location.state)} replace />
   }
 
@@ -49,7 +53,11 @@ export function SignupPage() {
   const backToLogin = (
     <div className={styles.switchAccount}>
       <p>Já tem uma conta?</p>
-      <Link to="/login" state={location.state} className={styles.secondary}>
+      <Link
+        to={{ pathname: '/login', search: location.search }}
+        state={location.state}
+        className={styles.secondary}
+      >
         Entrar
       </Link>
     </div>

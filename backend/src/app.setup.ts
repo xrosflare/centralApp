@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { z } from 'zod';
 import type { Env } from './config/env.js';
+import { OidcProviderService } from './oidc/oidc-provider.service.js';
 
 // Mensagens de validação em português.
 z.config(z.locales.pt());
@@ -16,6 +17,11 @@ export function configureApp(app: NestExpressApplication): void {
     // Atrás de um proxy reverso (nginx, load balancer): IP real do cliente para o rate limit.
     app.set('trust proxy', 1);
   }
+
+  // Login único: vem antes do helmet e dos leitores de corpo do Nest, porque o
+  // oidc-provider cuida dos próprios cabeçalhos e lê o corpo sozinho.
+  const oidc = app.get(OidcProviderService);
+  app.use(oidc.handle.bind(oidc));
 
   const trustedOrigins = config.get('CORS_ORIGINS', { infer: true });
 

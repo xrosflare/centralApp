@@ -1,22 +1,25 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, systemsApi } from '../../api/client'
-import type { System, SystemInput } from '../../api/types'
+import type { AdminSystem, System, SystemInput } from '../../api/types'
 import { Dialog } from '../../components/Dialog'
 import { SystemPort } from '../../components/SystemPort'
 import { plural, safeHost } from '../../lib/format'
 import { useToast } from '../../toast/context'
 import { failure } from '../../toast/failure'
 import form from '../../components/Form.module.css'
+import { Lamp } from './Lamp'
 import styles from './Admin.module.css'
 
 interface SystemDialogProps {
   /** `null` cria um sistema novo. */
-  system: System | null
+  system: AdminSystem | null
   /** Quantos usuários têm acesso liberado (para avisar antes de excluir). */
   accessCount: number
   onClose: () => void
-  onSaved: (system: System) => void
-  onDeleted: (system: System) => void
+  onSaved: (system: AdminSystem) => void
+  onDeleted: (system: AdminSystem) => void
+  /** Abre o login único do sistema, no lugar deste diálogo. */
+  onIntegration: (system: AdminSystem) => void
 }
 
 interface SystemForm {
@@ -40,15 +43,26 @@ function toInput(values: SystemForm): SystemInput {
   }
 }
 
-export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted }: SystemDialogProps) {
-  const isNew = system === null
-  const [values, setValues] = useState<SystemForm>(() => ({
+function toForm(system: System | null): SystemForm {
+  return {
     name: system?.name ?? '',
     url: system?.url ?? '',
     description: system?.description ?? '',
     iconUrl: system?.iconUrl ?? '',
     isActive: system?.isActive ?? true,
-  }))
+  }
+}
+
+export function SystemDialog({
+  system,
+  accessCount,
+  onClose,
+  onSaved,
+  onDeleted,
+  onIntegration,
+}: SystemDialogProps) {
+  const isNew = system === null
+  const [values, setValues] = useState<SystemForm>(() => toForm(system))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -97,6 +111,9 @@ export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted 
       fail(err, 'Não foi possível excluir. Tente de novo.')
     }
   }
+
+  const saved = toForm(system)
+  const unsaved = (Object.keys(saved) as (keyof SystemForm)[]).some((field) => saved[field] !== values[field])
 
   const input = toInput(values)
   const preview: System | null = safeHost(input.url)
@@ -202,6 +219,35 @@ export function SystemDialog({ system, accessCount, onClose, onSaved, onDeleted 
                 </span>
               </span>
             </label>
+
+            {system && (
+              <div className={form.field}>
+                <span className={styles.legend}>Login único</span>
+                <div className={styles.integrationRow}>
+                  <Lamp on={system.integration !== null}>
+                    {system.integration ? 'Entra com a conta da Central' : 'O sistema tem login próprio'}
+                  </Lamp>
+                  <button
+                    type="button"
+                    className={`${styles.button} ${styles.secondary} ${styles.small}`}
+                    disabled={busy || unsaved}
+                    aria-describedby={unsaved ? 'system-integration-hint' : undefined}
+                    onClick={() => {
+                      // Fecha antes de abrir o outro: o foco volta ao botão da lista.
+                      close()
+                      onIntegration(system)
+                    }}
+                  >
+                    {system.integration ? 'Configurar login único' : 'Ligar login único'}
+                  </button>
+                </div>
+                {unsaved && (
+                  <p id="system-integration-hint" className={styles.hint}>
+                    Salve as alterações antes de mexer no login único.
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className={form.field}>
               <span className={styles.legend}>Prévia na tela inicial</span>

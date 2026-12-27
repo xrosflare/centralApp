@@ -94,6 +94,8 @@ por isso os avisos só recebem `popover` quando o navegador tem
   `Cookie` (o supertest fala http e não devolveria um cookie `Secure`). O login
   aceita 5 tentativas por minuto por IP, e o e2e inteiro sai do mesmo IP:
   reaproveite a sessão aberta no `beforeAll`.
+- Os arquivos e2e rodam um por vez (`fileParallelism: false`), porque dividem o
+  mesmo banco. Não ligue o paralelismo sem dar um banco a cada arquivo.
 - Ao testar uma regra importante, confira que o teste falha quando ela quebra:
   estrague a linha, rode, desfaça.
 

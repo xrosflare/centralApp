@@ -3,12 +3,14 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AccessModule } from './access/access.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import './auth/authentication.types.js';
 import { SESSION_COOKIE } from './auth/session-auth.provider.js';
 import { validateEnv, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/database.options.js';
 import { HealthController } from './health/health.controller.js';
+import { OidcModule } from './oidc/oidc.module.js';
 import { RateLimitModule } from './security/rate-limit.module.js';
 import { SystemsModule } from './systems/systems.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -57,9 +59,11 @@ import { UsersModule } from './users/users.module.js';
     AuthorizationModule.forRoot(),
     RateLimitModule,
 
+    AccessModule,
     UsersModule,
     SystemsModule,
     AuthModule,
+    OidcModule,
   ],
   controllers: [HealthController],
 })

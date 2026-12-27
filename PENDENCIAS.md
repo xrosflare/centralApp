@@ -15,17 +15,13 @@ do produto: é o que ficou para trás, anotado para não se perder.
 
 ## Alta
 
-- [ ] **Login único (SSO): passos 2 a 6 do [INTEGRACAO.md](INTEGRACAO.md#o-que-falta-na-central)**
-  (backend, frontend). Chaves assimétricas com JWKS, provedor OpenID Connect,
-  cadastro de clientes na administração, regras de acesso e o portal. O passo
-  1 (sessão revogável) já está pronto; o resto precisa estar pronto antes da
-  primeira aplicação integrada. *Origem:* contrato de integração (2026-12-25).
+Nada por enquanto.
 
 ## Média
 
-- [ ] **Testes do backend que já existia** (testes). `SystemsService` e
-  `SeedService` não têm testes unitários. O e2e (`backend/test/`) só cobre a
-  autenticação: faltam o cadastro de usuários e de sistemas pela API, com 403
+- [ ] **Testes do backend que já existia** (testes). O `SeedService` não tem
+  testes unitários, e os do `SystemsService` só cobrem o login único. O e2e
+  (`backend/test/`) cobre a autenticação e o login único: faltam o cadastro de usuários e de sistemas pela API, com 403
   para usuário comum, 400, 404, 409 e a liberação de sistemas.
   *Origem:* criação do TESTES.md (2026-12-25).
 - [ ] **Testes do frontend que já existia** (testes). Já têm testes

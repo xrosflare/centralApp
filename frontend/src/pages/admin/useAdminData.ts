@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, systemsApi, usersApi } from '../../api/client'
-import type { AdminUser, System } from '../../api/types'
+import type { AdminSystem, AdminUser } from '../../api/types'
 
 export interface AdminData {
   users: AdminUser[]
-  systems: System[]
+  systems: AdminSystem[]
 }
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | ({ status: 'ready' } & AdminData)

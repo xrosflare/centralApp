@@ -9,6 +9,8 @@ import { SystemsAdminPage } from './pages/admin/SystemsAdminPage'
 import { UsersAdminPage } from './pages/admin/UsersAdminPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
+import { LoginProblemPage } from './pages/LoginProblemPage'
+import { NoAccessPage } from './pages/NoAccessPage'
 import { SignupPage } from './pages/SignupPage'
 import { ToastProvider } from './toast/ToastProvider'
 
@@ -21,6 +23,9 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/criar-conta" element={<SignupPage />} />
+            {/* O login único para aqui quando não dá para voltar ao sistema. */}
+            <Route path="/sem-acesso" element={<NoAccessPage />} />
+            <Route path="/problema-no-login" element={<LoginProblemPage />} />
           </Route>
 
           <Route

@@ -48,13 +48,15 @@ function setup(
       key === 'SIGNUP_ENABLED' ? signupEnabled : undefined,
     ),
   };
+  const access = { changed: vi.fn().mockResolvedValue(undefined) };
   const service = new AuthService(
     users as never,
     passwordHasher as never,
     signIn as never,
     config as never,
+    access as never,
   );
-  return { service, users, passwordHasher, signIn };
+  return { service, users, passwordHasher, signIn, access };
 }
 
 describe('AuthService.login', () => {
@@ -185,6 +187,17 @@ describe('AuthService.logout', () => {
     await service.logout();
 
     expect(signIn.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('avisa as aplicações integradas só depois de encerrar a sessão', async () => {
+    const { service, signIn, access } = setup(null, false);
+
+    await service.logout();
+
+    expect(access.changed).toHaveBeenCalledTimes(1);
+    expect(signIn.signOut.mock.invocationCallOrder[0]).toBeLessThan(
+      access.changed.mock.invocationCallOrder[0],
+    );
   });
 
   it('não falha quando o navegador já estava sem sessão', async () => {

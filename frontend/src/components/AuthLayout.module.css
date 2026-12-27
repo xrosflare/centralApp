@@ -16,10 +16,13 @@
   color: var(--on-chrome);
 }
 
+/* Largura máxima com as 6 portas a 1.25rem uma da outra; se não couber, elas se aproximam. */
 .ports {
   display: grid;
   grid-template-columns: repeat(6, 1.75rem);
-  gap: 1.25rem;
+  justify-content: space-between;
+  row-gap: 1.25rem;
+  max-width: 16.75rem;
 }
 
 .ring {
@@ -87,7 +90,7 @@
 
 @media (max-width: 52rem) {
   .page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
 

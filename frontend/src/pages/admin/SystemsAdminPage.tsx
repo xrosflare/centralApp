@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import type { System } from '../../api/types'
+import type { AdminSystem, System } from '../../api/types'
 import { SystemSocket } from '../../components/SystemSocket'
 import { normalize, plural, safeHost } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { IntegrationDialog } from './IntegrationDialog'
 import { Lamp } from './Lamp'
 import { SystemDialog } from './SystemDialog'
 import { upsert, useAdminData } from './useAdminData'
@@ -18,7 +19,8 @@ export function SystemsAdminPage() {
   useDocumentTitle('Sistemas')
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
-  const [editing, setEditing] = useState<System | 'new' | null>(null)
+  const [editing, setEditing] = useState<AdminSystem | 'new' | null>(null)
+  const [integrating, setIntegrating] = useState<AdminSystem | null>(null)
 
   /** Quantos usuários têm cada sistema liberado. */
   const access = useMemo(() => {
@@ -39,7 +41,7 @@ export function SystemsAdminPage() {
     )
   }, [state, query])
 
-  function handleSaved(system: System) {
+  function handleSaved(system: AdminSystem) {
     update((data) => ({
       ...data,
       systems: upsert(data.systems, system),
@@ -137,6 +139,9 @@ export function SystemsAdminPage() {
                   <th scope="col" className={styles.optional}>
                     Acesso
                   </th>
+                  <th scope="col" className={styles.optional}>
+                    Login
+                  </th>
                   <th scope="col">Status</th>
                   <th scope="col">
                     <span className="visually-hidden">Ações</span>
@@ -179,6 +184,9 @@ export function SystemsAdminPage() {
                           <span className={styles.muted}>Ninguém liberado</span>
                         )}
                       </td>
+                      <td className={styles.optional}>
+                        {system.integration ? 'Central' : <span className={styles.muted}>Próprio</span>}
+                      </td>
                       <td>
                         <Lamp on={system.isActive}>{system.isActive ? 'Ativo' : 'Inativo'}</Lamp>
                       </td>
@@ -207,7 +215,12 @@ export function SystemsAdminPage() {
           onClose={() => setEditing(null)}
           onSaved={handleSaved}
           onDeleted={handleDeleted}
+          onIntegration={setIntegrating}
         />
+      )}
+
+      {integrating && (
+        <IntegrationDialog system={integrating} onClose={() => setIntegrating(null)} onSaved={handleSaved} />
       )}
     </section>
   )

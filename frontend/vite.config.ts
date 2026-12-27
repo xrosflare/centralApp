@@ -9,9 +9,10 @@ export default defineConfig({
     // porta ocupada, o Vite para com erro em vez de pular para a de outra aplicação.
     port: 5173,
     strictPort: true,
-    // Em desenvolvimento, /api é encaminhado para o backend NestJS.
+    // Em desenvolvimento, a API e o login único vão para o backend NestJS, como
+    // o nginx faz no Docker (nginx.conf).
     proxy: {
-      '/api': {
+      '^/(api|oidc)/|^/\\.well-known/openid-configuration$': {
         target: 'http://localhost:3000',
         changeOrigin: true,
       },

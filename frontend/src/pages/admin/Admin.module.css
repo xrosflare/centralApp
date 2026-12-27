@@ -62,10 +62,12 @@
   color: var(--muted);
 }
 
+/* min-width: sem ele, a busca não encolhe abaixo de 18rem nas telas estreitas. */
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 /* Largura fixa com teto: porcentagem aqui faria a barra quebrar sem necessidade. */
@@ -173,8 +175,11 @@
   margin-top: 0.5rem;
 }
 
-/* Tabela: a mesma moldura do painel. Em telas estreitas, rola de lado. */
+/* Tabela: a mesma moldura do painel. Em telas estreitas, rola de lado.
+   position: sem ela, os textos só para leitores de tela (absolutos) escapam da
+   rolagem da tabela e alargam a página. */
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -323,6 +328,8 @@
 
 .footerEnd {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
   margin-left: auto;
 }
@@ -530,6 +537,64 @@
   font-size: var(--text-sm);
   font-stretch: 85%;
   overflow-wrap: anywhere;
+}
+
+/* Login único: estado, endereços e credenciais. */
+.integrationRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+/* Frase longa ao lado da lâmpada: em tela estreita, quebra em vez de vazar. */
+.integrationRow .lamp {
+  white-space: normal;
+}
+
+.integrationRow .lamp::before {
+  flex: none;
+}
+
+.integrationIntro {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+
+.integrationActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Um endereço por linha: linha comprida rola em vez de quebrar e parecer duas. */
+.addresses {
+  min-height: 4.25rem;
+  overflow-x: auto;
+}
+
+.code {
+  display: block;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.attention {
+  padding: 0.75rem 0.875rem;
+  border-left: 3px solid var(--attention);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--panel);
+  font-size: 0.9375rem;
 }
 
 /* Prévia do sistema como aparece na tela inicial. */
