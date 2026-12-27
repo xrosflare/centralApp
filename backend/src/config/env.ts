@@ -1,3 +1,4 @@
+import { BlockList, isIPv4 } from 'node:net';
 import type { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 
@@ -45,6 +46,15 @@ export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set([
   '[::1]',
 ]);
 
+/** Redes domésticas (RFC 1918): a internet nunca leva a estes endereços. */
+const PRIVATE_NETWORKS = new BlockList();
+PRIVATE_NETWORKS.addSubnet('10.0.0.0', 8);
+PRIVATE_NETWORKS.addSubnet('172.16.0.0', 12);
+PRIVATE_NETWORKS.addSubnet('192.168.0.0', 16);
+
+export const isPrivateHost = (hostname: string): boolean =>
+  isIPv4(hostname) && PRIVATE_NETWORKS.check(hostname);
+
 /** `https`, ou `http` só na própria máquina (desenvolvimento e uso local). */
 export function isSecureUrl(value: string): boolean {
   const url = URL.parse(value);
@@ -72,6 +82,23 @@ const baseEnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   CORS_ORIGINS: csv.default(['http://localhost:5173']),
   TRUST_PROXY: z.stringbool().default(false),
+
+  /**
+   * IP deste computador na rede local, para abrir a Central em outro aparelho, por https
+   * (frontend/lan-https.sh). Vazia, só o próprio computador.
+   */
+  LAN_HOST: optional(
+    z
+      .string()
+      .refine(
+        isPrivateHost,
+        'LAN_HOST deve ser o IP deste computador na rede local, sem porta (ex.: 192.168.0.10)',
+      ),
+  ),
+  /** Porta do https na rede local. */
+  HTTPS_PORT: z.coerce.number().int().positive().default(8443),
+  /** Certificado raiz dos apps desta máquina, para avisar a saída a eles pelo IP. */
+  LAN_CA_FILE: optional(z.string().min(1)),
 
   DB_HOST: z.string().min(1).default('localhost'),
   DB_PORT: z.coerce.number().int().positive().default(5432),
@@ -123,7 +150,7 @@ const baseEnvSchema = z.object({
  * Regras entre variáveis: prazos da sessão coerentes e, em produção, nada de
  * contas de teste.
  */
-export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+const checkedEnvSchema = baseEnvSchema.superRefine((env, ctx) => {
   const idle = durationToMs(env.SESSION_IDLE_TTL);
   if (idle <= SESSION_TOUCH_INTERVAL_MS) {
     ctx.addIssue({
@@ -158,6 +185,18 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
         'OIDC_SECRET é obrigatório com NODE_ENV=production (gere com: openssl rand -base64 32)',
     });
   }
+});
+
+type LanSettings = { LAN_HOST?: string; HTTPS_PORT: number };
+
+/** O endereço da Central na rede local, ou `null` se ela não está aberta à rede. */
+export const lanUrl = ({ LAN_HOST, HTTPS_PORT }: LanSettings) =>
+  LAN_HOST ? `https://${LAN_HOST}:${HTTPS_PORT}` : null;
+
+export const envSchema = checkedEnvSchema.transform((env) => {
+  // O endereço da rede local é deste site: não depende de alguém lembrar de o pôr na lista.
+  const lan = lanUrl(env);
+  return lan ? { ...env, CORS_ORIGINS: [...env.CORS_ORIGINS, lan] } : env;
 });
 
 export type Env = z.infer<typeof envSchema>;

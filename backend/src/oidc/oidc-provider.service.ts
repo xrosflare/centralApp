@@ -17,6 +17,7 @@ import {
   CentralSessions,
   CLEAR_SESSION_COOKIE,
 } from './central-sessions.service.js';
+import { localCaTrust } from '../config/local-ca.js';
 import { localFetch } from './local-fetch.js';
 import { OidcStore } from './oidc.store.js';
 import { SigningKeysService, type SigningJwk } from './signing-keys.service.js';
@@ -137,9 +138,13 @@ export class OidcProviderService implements OnModuleInit {
     return {
       adapter: (model: string) => this.store.adapterFor(model),
       jwks: { keys: jwks } as Configuration['jwks'],
-      fetch: localFetch(
-        this.config.get('LOCALHOST_GATEWAY', { infer: true }),
-      ) as Configuration['fetch'],
+      fetch: localFetch({
+        gateway: this.config.get('LOCALHOST_GATEWAY', { infer: true }),
+        lanHost: this.config.get('LAN_HOST', { infer: true }),
+        trustLocalCa: localCaTrust(
+          this.config.get('LAN_CA_FILE', { infer: true }),
+        ),
+      }) as Configuration['fetch'],
 
       routes: {
         authorization: '/oidc/authorize',

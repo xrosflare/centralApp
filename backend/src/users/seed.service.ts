@@ -52,6 +52,12 @@ export class SeedService implements OnApplicationBootstrap {
       `Contas de desenvolvimento ativas (SEED_DEV_USERS=true): ${DEV_USERS.map((user) => user.username).join(', ')}. ` +
         'Senhas fracas: nunca use em produção.',
     );
+    if (this.config.get('LAN_HOST', { infer: true })) {
+      this.logger.warn(
+        'Com LAN_HOST, quem estiver na rede local também entra com elas, inclusive como administrador. ' +
+          'Para fechar, use SEED_DEV_USERS=false e troque as senhas em Administração > Usuários.',
+      );
+    }
   }
 
   private async seedFirstAdmin(): Promise<void> {
