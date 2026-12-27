@@ -5,7 +5,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 
 ## Backend
 
-Nenhuma lição ainda.
+- [Gravação depois da resposta](backend-gravacao-depois-da-resposta.md): o que é gravado sem `await` pode chegar atrasado; a condição (ex.: sessão ainda válida) fica dentro do próprio `UPDATE`.
 
 ## Frontend
 
