@@ -44,7 +44,8 @@ Quem é administrador vê **Administração** no cabeçalho (`/admin`):
   os sistemas que cada pessoa pode abrir;
 - **Sistemas**: cadastra os atalhos da tela inicial (nome, endereço,
   descrição e ícone), com prévia de como vão aparecer, e mostra quantas
-  pessoas têm acesso a cada um.
+  pessoas têm acesso a cada um. Em **Editar**, liga o login único de um sistema
+  integrado e gera as credenciais dele.
 
 Por segurança, o administrador não consegue rebaixar, desativar nem excluir a
 própria conta.
@@ -57,7 +58,8 @@ npm run docker:up        # ou: docker compose up -d --build
 ```
 
 Acesse http://localhost:8080. O nginx do frontend serve o site e encaminha
-`/api` para o container da API; o banco fica num volume (`pgdata`), então os
+`/api` e o login único (`/oidc` e `/.well-known/openid-configuration`) para o
+container da API; o banco fica num volume (`pgdata`), então os
 dados sobrevivem a `docker compose down`. Para apagar tudo, inclusive os dados:
 `docker compose down -v`.
 
@@ -72,7 +74,9 @@ npm run dev:backend      # API em http://localhost:3000/api (recarrega ao salvar
 npm run dev:frontend     # em outro terminal: http://localhost:5173
 ```
 
-Em desenvolvimento, o Vite encaminha `/api` para a porta 3000.
+Em desenvolvimento, o Vite encaminha `/api` e o login único para a porta 3000.
+Para usar o login único assim, ponha `OIDC_ISSUER=http://localhost:5173` no
+`backend/.env`: é o endereço que o navegador e as aplicações usam.
 
 ## Variáveis de ambiente
 
@@ -87,9 +91,9 @@ arquivos `.env` nunca vão para o git.
 | `frontend/.env.example` | Só se a API ficar em outro domínio (`VITE_API_URL`) |
 
 A API valida as variáveis ao iniciar e não sobe se faltar alguma obrigatória,
-como as do banco (`DB_USER`, `DB_PASSWORD`, `DB_NAME`). Não há segredo de login
-para gerar: a sessão é um valor aleatório num cookie, e o banco guarda só o
-hash dele. Os prazos da sessão ficam em `SESSION_IDLE_TTL` (tempo sem uso,
+como as do banco (`DB_USER`, `DB_PASSWORD`, `DB_NAME`). O login único usa
+`OIDC_ISSUER` (o endereço público da Central) e `OIDC_SECRET` (protege as chaves
+de assinatura; obrigatório em produção). Os prazos da sessão ficam em `SESSION_IDLE_TTL` (tempo sem uso,
 padrão 2h) e `SESSION_ABSOLUTE_TTL` (validade máxima, padrão 12h).
 
 ## Produção
@@ -106,7 +110,10 @@ Antes de publicar:
   quando o banco não tem nenhum usuário;
 - [ ] `SIGNUP_ENABLED=false`, a menos que queira que qualquer visitante crie
   uma conta;
-- [ ] `CORS_ORIGINS` com o endereço público do site.
+- [ ] `CORS_ORIGINS` com o endereço público do site;
+- [ ] `OIDC_ISSUER` com o mesmo endereço público e `OIDC_SECRET` longo e
+  aleatório. Trocar o `OIDC_SECRET` depois derruba os logins nas aplicações, e
+  todos entram de novo.
 
 Um banco que já rodou com `SEED_DEV_USERS=true` guarda as contas de
 desenvolvimento com senhas fracas: comece com um banco novo ou desative-as pela
@@ -134,12 +141,19 @@ em [`backend/requests.http`](backend/requests.http).
 | POST   | `/systems`           | admin      | Cria sistema (`name`, `url`, `description`, `iconUrl`, `isActive`) |
 | PATCH  | `/systems/:id`       | admin      | Atualiza sistema                              |
 | DELETE | `/systems/:id`       | admin      | Exclui sistema                                |
+| PUT    | `/systems/:id/integration` | admin | Liga o login único (devolve as credenciais uma vez) ou muda os endereços |
+| POST   | `/systems/:id/integration/secret` | admin | Gera um segredo novo; o anterior deixa de valer |
+| DELETE | `/systems/:id/integration` | admin | Desliga o login único                         |
+| GET    | `/oidc/interaction/:uid` | público | Passagem do login único: segue o login, ou leva à tela de login ou à de sem acesso |
 | GET    | `/users`             | admin      | Lista usuários com seus sistemas              |
 | GET    | `/users/:id`         | admin      | Um usuário                                    |
 | POST   | `/users`             | admin      | Cria usuário (`username` e `systemIds` opcionais) |
 | PATCH  | `/users/:id`         | admin      | Atualiza usuário (inclusive senha e papel)    |
 | DELETE | `/users/:id`         | admin      | Exclui usuário                                |
 | PUT    | `/users/:id/systems` | admin      | Define a lista de sistemas do usuário         |
+
+Fora de `/api`, o login único responde em `/.well-known/openid-configuration` e
+em `/oidc/*`, como descreve o [INTEGRACAO.md](INTEGRACAO.md).
 
 O administrador vê todos os sistemas ativos na tela inicial; os demais
 usuários veem apenas os sistemas vinculados a eles.
@@ -167,6 +181,10 @@ usuários veem apenas os sistemas vinculados a eles.
 - O cadastro público só cria usuários comuns, ativos e sem sistemas: papel,
   status e sistemas enviados no corpo são descartados. Ele revela se um
   usuário ou e-mail já existe (409), o normal num cadastro.
+- **Login único** com a biblioteca certificada `oidc-provider`: PKCE
+  obrigatório, endereços de retorno exatos, tokens de 5 minutos assinados com
+  ES256 e presos à sessão da Central. As chaves privadas ficam cifradas no banco
+  (`OIDC_SECRET`), e códigos, tokens e segredos dos sistemas, só como hash.
 - `helmet` (cabeçalhos de segurança), CORS restrito a `CORS_ORIGINS`,
   validação de toda entrada com Zod e URLs de sistemas limitadas a http/https.
 - O administrador não consegue excluir, desativar ou rebaixar a si mesmo.
@@ -174,13 +192,16 @@ usuários veem apenas os sistemas vinculados a eles.
   configuração faltando, nem em produção com as contas de desenvolvimento
   ligadas.
 
-## Integração de aplicações (planejado)
+## Integração de aplicações (login único)
 
-Além de portal, a Central vai ser o login único das outras aplicações: uma
-aplicação integrada não tem login próprio, entra pela Central (OpenID Connect)
-e sai junto quando a sessão da Central acaba, em qualquer das duas pontas.
-Sistemas que só abrem um link continuam funcionando como hoje. O contrato, com
-o que cada aplicação precisa ter e o que falta construir na Central, está em
+Além de portal, a Central é o login das outras aplicações: uma aplicação
+integrada não tem login próprio, entra pela Central (OpenID Connect) e sai junto
+quando a sessão da Central acaba, em qualquer das duas pontas. Só entra quem o
+administrador liberou. Sistemas do tipo link só abrem o endereço.
+
+Para ligar: em **Administração → Sistemas**, abra **Editar → Ligar login único**,
+confira os endereços e cole no `.env` da aplicação as credenciais que aparecem.
+O contrato, com o que cada aplicação precisa ter, está em
 [INTEGRACAO.md](INTEGRACAO.md).
 
 ## Banco de dados

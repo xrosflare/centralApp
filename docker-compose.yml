@@ -54,11 +54,21 @@ services:
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       # true cria admin/admin, testerA/12345 e testerB/12345 (só fora de produção).
       SEED_DEV_USERS: ${SEED_DEV_USERS:-false}
+      # Login único: endereço público da Central (o mesmo no navegador e nas
+      # aplicações) e o segredo que protege as chaves de assinatura.
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8080}
+      OIDC_SECRET: ${OIDC_SECRET:-}
+      # Aqui dentro, "localhost" é o próprio container. Este nome leva ao
+      # computador, onde estão as aplicações que a Central avisa ao sair.
+      LOCALHOST_GATEWAY: host.docker.internal
       # true mostra "Criar conta" no login (contas comuns, sem sistemas).
       SIGNUP_ENABLED: ${SIGNUP_ENABLED:-false}
       ADMIN_NAME: ${ADMIN_NAME:-Administrador}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    # No Windows e no Mac o Docker já conhece o nome; no Linux, só com esta linha.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${BACKEND_PORT:-3000}:3000"
 

@@ -9,6 +9,7 @@ describe('UsersService: proteção do próprio administrador', () => {
     repository as never,
     {} as never,
     {} as never,
+    { changed: vi.fn() } as never,
   );
 
   beforeEach(() => vi.clearAllMocks());

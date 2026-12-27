@@ -1,12 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import type { System } from '../../api/types'
+import type { AdminSystem } from '../../api/types'
 import { json, stubApi } from '../../test/api'
 import { fakeUser, renderWithAuth } from '../../test/auth'
 import { SystemsAdminPage } from './SystemsAdminPage'
 
-const agenda: System = {
+const agenda: AdminSystem = {
   id: 'agenda-1',
   name: 'Agenda',
   url: 'https://agenda.exemplo.com',
@@ -15,6 +15,7 @@ const agenda: System = {
   isActive: true,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
+  integration: null,
 }
 
 describe('SystemsAdminPage', () => {
