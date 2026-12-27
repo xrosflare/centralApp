@@ -24,6 +24,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { SESSION_COOKIE } from '../src/auth/session-auth.provider.js';
+import { CentralSessions } from '../src/oidc/central-sessions.service.js';
 import { LogoutNotices } from '../src/oidc/logout-notices.service.js';
 import { SystemsService } from '../src/systems/systems.service.js';
 import { UsersService } from '../src/users/users.service.js';
@@ -763,6 +764,25 @@ describe('Login único (e2e)', () => {
       await Promise.all([sweeper.send(), sweeper.send()]);
 
       expect(notices.map(({ path }) => path)).toEqual(['/agenda/aviso']);
+    });
+
+    it('o uso registrado com atraso não reabre a sessão vencida', async () => {
+      const tokens = await enter(await new Browser().signIn(anaId), agenda);
+      const dataSource = app.get(DataSource);
+      const [{ uid }] = await dataSource
+        .query(
+          `UPDATE sessions s SET last_active_at = now() - interval '30 days'
+           FROM oidc_payloads p
+          WHERE s.user_id = $1 AND p.model = 'Session' AND p.central_session_id = s.id
+          RETURNING p.uid`,
+          [anaId],
+        )
+        .then(([rows]: [{ uid: string }[], number]) => rows);
+
+      // A Central registra o uso depois de responder: aqui, tarde demais.
+      await app.get(CentralSessions).touchByUid(uid);
+
+      await refresh(agenda, tokens).expect(400);
     });
 
     it('usar a aplicação renova o tempo sem uso da Central', async () => {
