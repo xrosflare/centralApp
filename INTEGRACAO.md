@@ -172,8 +172,9 @@ aplicações e este contrato contam com os endereços dela.
 | Faixa | Aplicação | Site (nginx) | API | PostgreSQL | Vite (dev) |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Central | 8080 | 3000 | 5432 | 5173 |
+| 1 | Hábitos (`habits`) | 8090 | 3010 | 5442 | 5183 |
 
-**Próxima faixa livre: 1** (site 8090, API 3010, PostgreSQL 5442, Vite 5183).
+**Próxima faixa livre: 2** (site 8100, API 3020, PostgreSQL 5452, Vite 5193).
 
 A faixa N usa: site `8080 + 10N`, API `3000 + 10N`, PostgreSQL `5432 + 10N`
 e Vite `5173 + 10N`. O passo de 10 evita que uma aplicação caia na porta da
