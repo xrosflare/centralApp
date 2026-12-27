@@ -33,3 +33,4 @@ Nenhuma lição ainda.
 - [Python gravou CRLF no Windows](ferramentas-python-crlf-no-windows.md): script Python grava com `newline='\n'`; confira com `git ls-files --eol`.
 - [O Git Bash troca `/J` por caminho](ferramentas-git-bash-converte-barras.md): opções com barra e caminhos de Linux para programas do Windows ou Docker vão com `MSYS_NO_PATHCONV=1`; em pasta temporária, `npx --no-install`.
 - [Capturas de tela na raiz do repositório](ferramentas-arquivos-de-verificacao-no-repo.md): roteiros de verificação gravam fora do repositório; rode `git status` depois deles.
+- [`curl` do Windows e certificado próprio](ferramentas-curl-do-windows-certificado-proprio.md): no Git Bash, teste o https da rede local com `--ssl-no-revoke`; certificados se comparam pela impressão digital, não pelo texto.

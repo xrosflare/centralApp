@@ -78,6 +78,43 @@ Em desenvolvimento, o Vite encaminha `/api` e o login único para a porta 3000.
 Para usar o login único assim, ponha `OIDC_ISSUER=http://localhost:5173` no
 `backend/.env`: é o endereço que o navegador e as aplicações usam.
 
+### Abrir em outro aparelho (rede local)
+
+Para usar a Central no celular ou em outro computador da mesma rede, com tudo em
+containers (opção 1):
+
+1. Descubra o IP deste computador (no Windows, `ipconfig`, "Endereço IPv4"), ponha em
+   `LAN_HOST` no `.env` e rode `docker compose up -d`.
+2. No outro aparelho, abra `http://<IP>:8080/certificado.crt` e instale o
+   certificado. É uma vez por aparelho, e vale para todos os apps desta máquina:
+   - **iPhone e iPad** (pelo Safari): Ajustes → Perfil Baixado → Instalar, em até 8
+     minutos; depois Ajustes → Geral → Sobre → Certificados Confiáveis → ligue "Apps
+     locais".
+   - **Android:** Configurações → Segurança → Criptografia e credenciais → Instalar um
+     certificado → Certificado de CA. O caminho muda um pouco entre as marcas.
+   - **Windows:** abra o arquivo → Instalar Certificado → Usuário Atual → "Autoridades
+     de Certificação Raiz Confiáveis".
+3. Abra `https://<IP>:8443`. O endereço `http://<IP>:8080` leva a ele.
+
+Sem instalar o certificado, o navegador mostra um aviso e deixa continuar; o iPhone,
+porém, pode não tocar áudio e vídeo assim. O https é necessário: fora do `localhost`, o
+navegador só guarda a sessão nele.
+
+- **O IP mudou?** Troque o `LAN_HOST` e rode `docker compose up -d`. O certificado
+  instalado continua valendo. Para o IP não mudar, reserve-o no roteador.
+- **Quem alcança:** só a rede local, e só o site. O banco e a API direta atendem apenas
+  neste computador. Com `SEED_DEV_USERS=true`, quem estiver na
+  rede entra com `admin`/`admin`: em rede que você não controla, use `false`.
+- **O certificado** só vale para `localhost` e endereços de rede doméstica: não serve
+  para se passar por um site da internet. Fica em `~/.local-https`; não compartilhe a
+  subpasta `private`. Se ela for apagada, nasce outro, e os aparelhos precisam instalar
+  de novo.
+- O Vite (porta 5173) continua só neste computador.
+
+Para o login único valer pela rede, ponha também `OIDC_ISSUER=https://<IP>:8443` no
+`.env` e troque os endereços de cada aplicação. O passo a passo está no
+[INTEGRACAO.md](INTEGRACAO.md#pela-rede-local).
+
 ## Variáveis de ambiente
 
 Cada `.env.example` explica, variável por variável, o que configurar. Copie o

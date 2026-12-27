@@ -173,13 +173,28 @@ aplicação os usa, e eles não mudam:
 
 | Recurso | Reservado para a Central |
 | --- | --- |
-| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`) |
+| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`), 8443 (https na rede local) |
 | Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
 | Banco | `central_app`, usuário `central` |
 
 Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
 os nomes pela regra do [INTEGRACAO.md](INTEGRACAO.md#portas-e-nomes-de-cada-aplicação)
 e registre a aplicação na tabela de lá, no mesmo dia.
+
+## Rede local (`LAN_HOST`)
+
+- Com `LAN_HOST` no `.env` da raiz, o nginx atende também em `https://<LAN_HOST>:8443`,
+  para abrir a Central em outro aparelho. Passo a passo no README, "Abrir em outro
+  aparelho"; login único pela rede no [INTEGRACAO.md](INTEGRACAO.md#pela-rede-local).
+- `frontend/lan-https.sh` cria o certificado quando o container sobe. O arquivo é igual na
+  Central, no Hábitos e no Filmes Assistidos: mudou aqui, mude nos três.
+- O certificado raiz vale só para `localhost` e redes domésticas (`nameConstraints`), e a
+  chave dele nunca chega ao backend, que recebe apenas a pasta `public`.
+- Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
+- O aviso de saída (`localFetch`) alcança o próprio `LAN_HOST`, e só ele: os outros
+  endereços internos continuam recusados.
+- Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
+  recusa um site que aponte o próprio nome para este computador.
 
 ## Variáveis de ambiente
 

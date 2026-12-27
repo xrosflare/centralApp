@@ -189,16 +189,16 @@ aplicações e este contrato contam com os endereços dela.
 
 ### Portas
 
-| Faixa | Aplicação | Site (nginx) | API | PostgreSQL | Vite (dev) |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Central | 8080 | 3000 | 5432 | 5173 |
-| 1 | Hábitos (`habits`) | 8090 | 3010 | 5442 | 5183 |
-| 2 | Filmes Assistidos (`movies`) | 8100 | 3020 | 5452 | 5193 |
+| Faixa | Aplicação | Site (nginx) | API | PostgreSQL | Vite (dev) | HTTPS na rede local |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Central | 8080 | 3000 | 5432 | 5173 | 8443 |
+| 1 | Hábitos (`habits`) | 8090 | 3010 | 5442 | 5183 | 8453 |
+| 2 | Filmes Assistidos (`movies`) | 8100 | 3020 | 5452 | 5193 | 8463 |
 
-**Próxima faixa livre: 3** (site 8110, API 3030, PostgreSQL 5462, Vite 5203).
+**Próxima faixa livre: 3** (site 8110, API 3030, PostgreSQL 5462, Vite 5203, HTTPS 8473).
 
-A faixa N usa: site `8080 + 10N`, API `3000 + 10N`, PostgreSQL `5432 + 10N`
-e Vite `5173 + 10N`. O passo de 10 evita que uma aplicação caia na porta da
+A faixa N usa: site `8080 + 10N`, API `3000 + 10N`, PostgreSQL `5432 + 10N`,
+Vite `5173 + 10N` e HTTPS na rede local `8443 + 10N`. O passo de 10 evita que uma aplicação caia na porta da
 vizinha quando uma ferramenta pula para a porta seguinte (o Vite tenta a porta
 +1 se a dele estiver ocupada). Por isso, todo `vite.config.ts` usa
 `strictPort: true`: com a porta ocupada, o Vite para com erro em vez de pular.
@@ -252,7 +252,35 @@ própria rede. Só as portas publicadas no computador precisam ser únicas.
   já existe; no Linux, não). Vale para a aplicação chamar a Central e para a
   Central chamar o aviso de saída da aplicação.
 - **`http` só no `localhost`.** O pacote recusa `http` em outros endereços.
-  Numa VPS, tudo em `https`.
+  Numa VPS e na rede local, tudo em `https`.
+
+### Pela rede local
+
+Toda aplicação do autor abre também em outro aparelho da mesma rede, em
+`https://<IP do computador>:<porta HTTPS da faixa>`. O que cada uma precisa ter:
+
+- **`LAN_HOST`** no `.env` da raiz: o IP deste computador. O backend só aceita endereço
+  de rede doméstica (RFC 1918), não sobe com um público e soma
+  `https://<LAN_HOST>:<HTTPS_PORT>` às origens confiáveis. Vazia, nada muda.
+- **`frontend/lan-https.sh`**, copiado daqui sem mudanças para
+  `/docker-entrypoint.d/40-lan-https.sh` na imagem do nginx (com `openssl`), e
+  `include /etc/nginx/lan/*.conf;` no `server` do `nginx.conf`.
+- **Um certificado raiz só**, em `~/.local-https` (`LOCAL_HTTPS_DIR`), montado no
+  frontend; o backend recebe apenas a subpasta `public` e lê o arquivo na hora de chamar
+  outro app (`backend/src/config/local-ca.ts`).
+- **Banco e API presos a `127.0.0.1`** na compose: na rede aparece só o site.
+
+Em `APP_ENV=DEV`, isso basta. Para o login único pela rede, o `issuer` e os endereços
+cadastrados precisam ser os do IP, e todos passam a usá-los, inclusive neste computador:
+
+1. No `.env` da Central: `LAN_HOST=<IP>` e `OIDC_ISSUER=https://<IP>:8443`.
+2. No `.env` de cada aplicação: `LAN_HOST=<IP>`, `APP_URL=https://<IP>:<porta HTTPS>` e
+   `CENTRAL_ISSUER=https://<IP>:8443`.
+3. Na Central, em **Administração → Sistemas → Editar**, troque a URL e os três
+   endereços do login único. "Retorno do login" e "Retorno da saída" aceitam mais de
+   um; o "Aviso de saída", não.
+
+Se o IP mudar, os três passos se repetem: reserve-o no roteador.
 
 ## Como a Central faz a parte dela
 

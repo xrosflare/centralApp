@@ -52,12 +52,10 @@ Nada por enquanto.
   cabe uma tela "onde estou conectado" com "sair dos outros dispositivos"
   (`SessionService.list` e `revoke`). *Origem:* revisão das pendências
   (2026-12-25), completada na sessão revogável (2026-12-25).
-- [ ] **Entrar pelo IP da máquina na rede local** (infra, segurança). O
-  cookie de sessão é `Secure`: o navegador só o aceita em `https` ou em
-  `http://localhost`. Abrir por `http://192.168.x.x:8080` (outro aparelho na
-  rede) faz o login responder 200 e a próxima chamada dar 401. Quando for
-  preciso, sirva o site em `https` (proxy com certificado) em vez de
-  desligar o `Secure`. *Origem:* sessão revogável (2026-12-25).
+- [ ] **Rede local num aparelho de verdade** (frontend, infra). O acesso pelo IP foi
+  testado neste computador, no Chrome, no Firefox e no WebKit do Playwright. Falta
+  instalar o certificado num iPhone e num Android e percorrer o app, com o login único.
+  *Origem:* acesso pela rede local (2026-12-27).
 - [ ] **Versão do Node alinhada** (infra, docs). O README pede Node 22+, mas as
   imagens Docker e o CI usam o 24, e não há `.nvmrc` nem `engines` nos
   `package.json`. *Origem:* criação do CI (2026-12-25).
