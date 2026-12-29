@@ -1,0 +1,57 @@
+/* As fotos de textura (poltronas e lombadas) ficam atrás do nome e da frase; as que têm
+   assunto (o disco e o tênis), no meio, onde nada as cobre. */
+.collage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template:
+    'seats seats' 1.15fr
+    'disc shoe' 1.2fr
+    'books books' 0.9fr
+    / 1fr 1.2fr;
+  gap: 3px;
+}
+
+/* A sombra que deixa o nome e a frase legíveis sobre qualquer foto. Vai até onde cada texto
+   termina, e não até uma parte da altura: numa janela baixa, o nome sairia dela. */
+.collage::after {
+  --shade: color-mix(in srgb, var(--chrome) 84%, transparent);
+  --name-end: calc(var(--brand-space) + 1.9 * var(--brand-size));
+  --phrase-end: calc(var(--brand-space) + 4.25rem);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--shade) var(--name-end), transparent calc(var(--name-end) + 5rem)),
+    linear-gradient(to top, var(--shade) var(--phrase-end), transparent calc(var(--phrase-end) + 5rem));
+}
+
+.photo {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* No celular, a faixa é baixa: o disco e o tênis em cima, livres, e o texto sobre as outras. */
+@media (max-width: 52rem) {
+  .collage {
+    grid-template:
+      'disc shoe' 8rem
+      'seats books' 1fr
+      / 1fr 1.2fr;
+  }
+
+  .collage::after {
+    background: linear-gradient(to bottom, transparent 5rem, var(--shade) 8.5rem);
+  }
+}
