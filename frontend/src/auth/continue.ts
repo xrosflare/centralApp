@@ -1,4 +1,4 @@
-/** O pedido de login de um sistema, guardado pela API (`/api/oidc/interaction/:uid`). */
+/** O pedido de login de um app, guardado pela API (`/api/oidc/interaction/:uid`). */
 const PENDING_LOGIN = /^\/api\/oidc\/interaction\/[\w-]+$/
 
 /**

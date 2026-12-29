@@ -1,5 +1,7 @@
 .wordmark {
   display: block;
+  /* Cabe "Central dos", e o resto desce: duas linhas em qualquer largura. */
+  max-width: 7.1em;
   font-stretch: 125%;
   font-weight: 800;
   line-height: 0.95;
@@ -7,9 +9,11 @@
 }
 
 .small {
-  font-size: var(--text-md);
+  /* Em 280 px, ainda divide a linha do cabeçalho com o tema e o Sair. */
+  font-size: clamp(0.9375rem, 5.2vw, 1.0625rem);
 }
 
 .large {
-  font-size: clamp(3rem, 8vw, 6.25rem);
+  font-size: var(--brand-size);
 }
+

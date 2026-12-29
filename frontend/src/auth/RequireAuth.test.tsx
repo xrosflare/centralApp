@@ -17,7 +17,7 @@ function renderProtected(state: AuthState) {
     <Routes>
       <Route path="/login" element={<LoginProbe />} />
       <Route
-        path="/admin/sistemas"
+        path="/admin/apps"
         element={
           <RequireAuth>
             <p>Conteúdo protegido</p>
@@ -25,7 +25,7 @@ function renderProtected(state: AuthState) {
         }
       />
     </Routes>,
-    { state, path: '/admin/sistemas' },
+    { state, path: '/admin/apps' },
   )
 }
 
@@ -37,7 +37,7 @@ describe('RequireAuth', () => {
 
   it('leva quem não entrou ao login, lembrando a página pedida', () => {
     renderProtected({ status: 'anonymous' })
-    expect(screen.getByText('Login (voltar para /admin/sistemas)')).toBeInTheDocument()
+    expect(screen.getByText('Login (voltar para /admin/apps)')).toBeInTheDocument()
     expect(screen.queryByText('Conteúdo protegido')).not.toBeInTheDocument()
   })
 

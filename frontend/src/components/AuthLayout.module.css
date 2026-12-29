@@ -6,6 +6,7 @@
 
 /* Lado da marca: o painel de comutação. */
 .brand {
+  --brand-size: clamp(2.5rem, 5.6vw, 6.25rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -95,6 +96,7 @@
   }
 
   .brand {
+    --brand-size: clamp(1.75rem, 10.5vw, 3.5rem);
     gap: 1.75rem;
     padding: 2rem 1.5rem 2.25rem;
     border-right: 0;

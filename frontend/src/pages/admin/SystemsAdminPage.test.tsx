@@ -19,7 +19,7 @@ const agenda: AdminSystem = {
 }
 
 describe('SystemsAdminPage', () => {
-  it('criar um sistema confirma com um aviso', async () => {
+  it('criar um app confirma com um aviso', async () => {
     stubApi({
       'GET /api/users': () => json(200, []),
       'GET /api/systems': () => json(200, []),
@@ -30,13 +30,13 @@ describe('SystemsAdminPage', () => {
       state: { status: 'authenticated', user: fakeUser({ role: 'admin' }) },
     })
 
-    await user.click(await screen.findByRole('button', { name: 'Novo sistema' }))
-    const dialog = screen.getByRole('dialog', { name: 'Novo sistema' })
+    await user.click(await screen.findByRole('button', { name: 'Novo app' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo app' })
     await user.type(within(dialog).getByLabelText('Nome'), 'Agenda')
     await user.type(within(dialog).getByLabelText('Endereço'), 'https://agenda.exemplo.com')
-    await user.click(within(dialog).getByRole('button', { name: 'Criar sistema' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Criar app' }))
 
     const notices = screen.getByRole('region', { name: 'Notificações' })
-    expect(await within(notices).findByText('Sistema “Agenda” criado.')).toBeVisible()
+    expect(await within(notices).findByText('App “Agenda” criado.')).toBeVisible()
   })
 })

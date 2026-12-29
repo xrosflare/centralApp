@@ -82,7 +82,7 @@ export function SignupPage() {
       <div className={styles.heading}>
         <h2 className={styles.title}>Criar conta</h2>
         <p className={styles.subtitle}>
-          A conta começa sem sistemas: um administrador libera os que você vai usar.
+          A conta começa sem apps: um administrador libera os que você vai usar.
         </p>
       </div>
 

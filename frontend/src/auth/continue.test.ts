@@ -4,7 +4,7 @@ import { pendingLogin } from './continue'
 const search = (value: string) => `?continuar=${encodeURIComponent(value)}`
 
 describe('pendingLogin', () => {
-  it('aceita a parada de um login pedido por um sistema', () => {
+  it('aceita a parada de um login pedido por um app', () => {
     expect(pendingLogin(search('/api/oidc/interaction/aB3_x-9'))).toBe('/api/oidc/interaction/aB3_x-9')
   })
 

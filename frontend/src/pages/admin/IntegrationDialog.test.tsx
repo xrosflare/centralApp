@@ -29,7 +29,7 @@ const credentials = { issuer: 'http://localhost:8080', clientId: 'habitos-1a2b',
 const SNIPPET =
   'CENTRAL_ISSUER=http://localhost:8080\nCENTRAL_CLIENT_ID=habitos-1a2b\nCENTRAL_CLIENT_SECRET=segredo-novo'
 
-/** Abre a administração, edita o sistema e chega ao diálogo do login único. */
+/** Abre a administração, edita o app e chega ao diálogo do login único. */
 async function openIntegration(system: AdminSystem, routes: Parameters<typeof stubApi>[0] = {}) {
   const api = stubApi({
     'GET /api/users': () => json(200, []),
@@ -56,7 +56,7 @@ const lastBody = (api: Awaited<ReturnType<typeof openIntegration>>['api']): unkn
 afterEach(() => vi.restoreAllMocks())
 
 describe('Login único na administração', () => {
-  it('ligar já sugere os endereços do sistema e mostra as credenciais uma vez', async () => {
+  it('ligar já sugere os endereços do app e mostra as credenciais uma vez', async () => {
     const { api, user, dialog } = await openIntegration(habits, {
       'PUT /api/systems/habits-1/integration': () => json(200, { system: connected, credentials }),
     })
@@ -67,7 +67,7 @@ describe('Login único na administração', () => {
 
     await user.click(dialog.getByRole('button', { name: 'Ligar login único' }))
 
-    expect(await dialog.findByRole('group', { name: 'Cole no arquivo .env do sistema' })).toHaveTextContent(
+    expect(await dialog.findByRole('group', { name: 'Cole no arquivo .env do app' })).toHaveTextContent(
       SNIPPET,
       { normalizeWhitespace: false },
     )
@@ -102,7 +102,7 @@ describe('Login único na administração', () => {
 
     const item = (await notices().findByText('Não foi possível copiar.')).closest('li')
     expect(item).toHaveAttribute('data-kind', 'error')
-    expect(dialog.getByRole('group', { name: 'Cole no arquivo .env do sistema' })).toBeVisible()
+    expect(dialog.getByRole('group', { name: 'Cole no arquivo .env do app' })).toBeVisible()
   })
 
   it('endereço recusado: o motivo aparece no diálogo e num aviso vermelho', async () => {

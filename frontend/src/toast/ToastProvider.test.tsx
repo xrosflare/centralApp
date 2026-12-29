@@ -148,7 +148,7 @@ describe('ToastProvider', () => {
     vi.useFakeTimers()
     const toast = setup()
     act(() => {
-      toast.success('Sistema excluído.')
+      toast.success('App excluído.')
     })
     const item = within(region()).getByRole('listitem')
 

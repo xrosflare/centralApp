@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useApiBusy } from '../api/useApiBusy'
 import { useAuth } from '../auth/context'
+import { APP_NAME } from '../lib/appName'
 import { ThemeToggle } from './ThemeToggle'
 import { useHeaderBottom } from './useHeaderBottom'
 import { Wordmark } from './Wordmark'
@@ -28,14 +29,14 @@ export function AppShell() {
   return (
     <>
       <header ref={setHeader} className={styles.header}>
-        <Link to="/" className={styles.home} aria-label="Central: meus sistemas">
+        <Link to="/" className={styles.home} aria-label={`${APP_NAME}: meus apps`}>
           <Wordmark />
         </Link>
 
         {isAdmin && (
           <nav className={styles.nav} aria-label="Principal">
             <NavLink to="/" end className={styles.navLink}>
-              Meus sistemas
+              Meus apps
             </NavLink>
             <NavLink to="/admin" className={styles.navLink}>
               Administração

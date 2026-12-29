@@ -9,8 +9,8 @@ export function AdminLayout() {
         <NavLink to="/admin/usuarios" className={styles.tab}>
           Usuários
         </NavLink>
-        <NavLink to="/admin/sistemas" className={styles.tab}>
-          Sistemas
+        <NavLink to="/admin/apps" className={styles.tab}>
+          Apps
         </NavLink>
       </nav>
       <Outlet />

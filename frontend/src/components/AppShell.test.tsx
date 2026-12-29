@@ -9,6 +9,13 @@ import { HEADER_BOTTOM_VAR } from './useHeaderBottom'
 const authenticated = { status: 'authenticated', user: fakeUser() } as const
 
 describe('AppShell', () => {
+  it('a marca leva aos apps, e o menu do administrador fala em apps', () => {
+    renderWithAuth(<AppShell />, { state: { status: 'authenticated', user: fakeUser({ role: 'admin' }) } })
+
+    expect(screen.getByRole('link', { name: 'Central dos Seus Apps: meus apps' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Meus apps' })).toHaveAttribute('href', '/')
+  })
+
   it('"Sair" mostra que está saindo e não aceita outro clique até a API responder', async () => {
     let finish!: (ok: boolean) => void
     const logout = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)))

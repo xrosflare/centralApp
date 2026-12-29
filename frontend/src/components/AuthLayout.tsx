@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router'
+import { APP_NAME } from '../lib/appName'
 import { ThemeToggle } from './ThemeToggle'
 import { Wordmark } from './Wordmark'
 import styles from './AuthLayout.module.css'
@@ -14,14 +15,14 @@ const LIT_PORT = 9
 export function AuthLayout() {
   return (
     <div className={styles.page}>
-      <section className={styles.brand} aria-label="Central">
+      <section className={styles.brand} aria-label={APP_NAME}>
         <Wordmark size="large" as="h1" />
         <div className={styles.ports} aria-hidden="true">
           {Array.from({ length: PORT_COUNT }, (_, index) => (
             <span key={index} className={index === LIT_PORT ? `${styles.ring} ${styles.lit}` : styles.ring} />
           ))}
         </div>
-        <p className={styles.tagline}>Um único acesso para todos os seus sistemas.</p>
+        <p className={styles.tagline}>Um único acesso para todos os seus apps.</p>
       </section>
 
       <main className={styles.formArea}>

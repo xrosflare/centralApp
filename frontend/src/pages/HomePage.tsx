@@ -35,7 +35,7 @@ export function HomePage() {
         if (cancelled) return
         setLoad({
           status: 'error',
-          message: error instanceof ApiError ? error.message : 'Não foi possível carregar os sistemas.',
+          message: error instanceof ApiError ? error.message : 'Não foi possível carregar os apps.',
         })
       },
     )
@@ -70,22 +70,22 @@ export function HomePage() {
           <p className={styles.summary}>
             {load.status === 'ready'
               ? load.systems.length === 1
-                ? '1 sistema disponível para você.'
-                : `${load.systems.length} sistemas disponíveis para você.`
-              : 'Escolha um sistema para abrir.'}
+                ? '1 app disponível para você.'
+                : `${load.systems.length} apps disponíveis para você.`
+              : 'Escolha um app para abrir.'}
           </p>
         </div>
 
         {load.status === 'ready' && load.systems.length > SEARCH_THRESHOLD && (
           <div className={styles.search}>
             <label htmlFor="search" className="visually-hidden">
-              Buscar sistema
+              Buscar app
             </label>
             <input
               id="search"
               type="search"
               className={styles.searchInput}
-              placeholder="Buscar sistema"
+              placeholder="Buscar app"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -96,7 +96,7 @@ export function HomePage() {
       {load.status === 'loading' && (
         <>
           <p className="visually-hidden" role="status">
-            Carregando sistemas…
+            Carregando apps…
           </p>
           <ul className={styles.panel}>
             <SystemPortPlaceholder />
@@ -108,7 +108,7 @@ export function HomePage() {
 
       {load.status === 'error' && (
         <div className={styles.notice} role="alert">
-          <h2 className={styles.noticeTitle}>Os sistemas não carregaram</h2>
+          <h2 className={styles.noticeTitle}>Os apps não carregaram</h2>
           <p>{load.message}</p>
           <button type="button" className={styles.retry} onClick={retry}>
             Tentar de novo
@@ -120,16 +120,16 @@ export function HomePage() {
         <div className={styles.notice}>
           {isAdmin ? (
             <>
-              <h2 className={styles.noticeTitle}>Nenhum sistema cadastrado</h2>
+              <h2 className={styles.noticeTitle}>Nenhum app cadastrado</h2>
               <p>Cadastre o primeiro na administração e ele aparece aqui.</p>
-              <Link to="/admin/sistemas" className={styles.retry}>
-                Cadastrar sistema
+              <Link to="/admin/apps" className={styles.retry}>
+                Cadastrar app
               </Link>
             </>
           ) : (
             <>
-              <h2 className={styles.noticeTitle}>Nenhum sistema liberado para você</h2>
-              <p>Quando um administrador liberar o seu acesso a um sistema, ele aparece aqui.</p>
+              <h2 className={styles.noticeTitle}>Nenhum app liberado para você</h2>
+              <p>Quando um administrador liberar o seu acesso a um app, ele aparece aqui.</p>
             </>
           )}
         </div>
@@ -145,7 +145,7 @@ export function HomePage() {
             </ul>
           ) : (
             <p className={styles.noResults} role="status">
-              Nenhum sistema encontrado para “{query.trim()}”.
+              Nenhum app encontrado para “{query.trim()}”.
             </p>
           )}
         </>
