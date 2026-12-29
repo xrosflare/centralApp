@@ -13,6 +13,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 - [Classe inexistente no CSS Module](frontend-css-modules-classe-inexistente.md): `styles.x` sem a classe no `.module.css` vira `undefined` sem aviso; confira a classe ao usar, renomear ou apagar.
 - [Largura em % quebrou a barra de busca](frontend-css-largura-percentual.md): em barra flex com quebra, use largura em `rem` com `max-width: 100%`, não porcentagem.
 - [Telas em 280 e 320 px](frontend-telas-de-280px.md): para poder encolher, use `minmax(0, 1fr)`, `min-width: 0`, `flex-wrap` e `min-height`; bloco que rola leva `position: relative`; meça a partir de 280 px e olhe a foto.
+- [Sombra que não acompanha o texto](frontend-sombra-atras-do-texto.md): sombra atrás de texto sobre foto se mede pelo texto, não em % da altura; confira o contraste em janela baixa.
 - [Olho nativo de senha no Edge](frontend-edge-olho-nativo-senha.md): campo de senha usa o `PasswordField`, que esconde o `::-ms-reveal`; confira telas novas no Edge.
 - [O jsdom não abre `<dialog>`](frontend-jsdom-dialog.md): testes que abrem diálogo dependem do polyfill do `test/setup.ts`; foco preso e Esc só no navegador.
 - [O jsdom esconde `popover`](frontend-jsdom-popover.md): o jsdom fecha `[popover]` com `display: none` mas não tem `showPopover`; ponha o atributo só quando o navegador sabe abrir.
@@ -23,6 +24,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 
 - [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; teste que ora passa, ora falha com o mesmo código é interferência, não azar.
 - [Navegação imitada sem `Accept`](testes-e2e-accept-html.md): no e2e, a navegação falsa manda `Accept: text/html`; sem ele, o provedor de login responde JSON em vez de levar à tela.
+- [Limite de login no roteiro dos navegadores](testes-limite-de-login-no-roteiro.md): rodadas seguidas esbarram no 429; reinicie a API da pilha de teste, não afrouxe o limite.
 - [Opções de login guardadas no módulo](testes-opcoes-de-login-em-cache.md): `useAuthOptions` vale para o arquivo de teste inteiro; cadastro aberto e fechado ficam em arquivos diferentes.
 
 ## Git e ferramentas

@@ -2,8 +2,9 @@
 
 [![CI](https://github.com/xrosflare/centralApp/actions/workflows/ci.yml/badge.svg)](https://github.com/xrosflare/centralApp/actions/workflows/ci.yml)
 
-Portal que reúne os demais projetos: o usuário entra uma vez e vê os sistemas
-que pode acessar, com um clique para abrir cada um.
+Portal que reúne os demais projetos: o usuário entra uma vez e vê os apps
+que pode acessar, com um clique para abrir cada um. Na tela, o nome é **Central dos
+Seus Apps**.
 
 | Pasta       | O que é                                                          |
 | ----------- | ---------------------------------------------------------------- |
@@ -31,7 +32,17 @@ existem só com `SEED_DEV_USERS=true` e são restauradas a cada inicialização
 
 Quem preferir uma conta própria usa **Criar conta**, na tela de login
 (`SIGNUP_ENABLED=true`, já ligado nos `.env.example`). A conta nasce como
-usuário comum e sem sistemas: um administrador libera os que ela vai usar.
+usuário comum e sem apps: um administrador libera os que ela vai usar.
+
+As fotos da tela de entrada lembram os apps da Central e vêm com o projeto. Todas são de
+uso livre (CC0):
+
+| Foto | App | Origem |
+| --- | --- | --- |
+| Poltronas de cinema | Minha Coleção | [rawpixel](https://www.rawpixel.com/image/5921030/photo-image-background-public-domain-red) |
+| Disco de animação (fenacistoscópio) | Minha Coleção | [rawpixel](https://www.rawpixel.com/image/7665479/phenakistoscope-3g07690u) |
+| Lombadas de livros | Minha Coleção | [rawpixel](https://www.rawpixel.com/image/5904487/photo-image-book-public-domain-black) |
+| Tênis de corrida | Hábitos | [JESHOOTS.com, no StockSnap](https://stocksnap.io/photo/running-shoes-645GI8G1W4) |
 
 O interruptor **Modo escuro** fica no login e no cabeçalho. Sem escolha salva,
 o site segue o tema do sistema operacional.
@@ -41,10 +52,10 @@ o site segue o tema do sistema operacional.
 Quem é administrador vê **Administração** no cabeçalho (`/admin`):
 
 - **Usuários**: cria, edita, desativa e exclui contas, troca o perfil e liga
-  os sistemas que cada pessoa pode abrir;
-- **Sistemas**: cadastra os atalhos da tela inicial (nome, endereço,
+  os apps que cada pessoa pode abrir;
+- **Apps**: cadastra os atalhos da tela inicial (nome, endereço,
   descrição e ícone), com prévia de como vão aparecer, e mostra quantas
-  pessoas têm acesso a cada um. Em **Editar**, liga o login único de um sistema
+  pessoas têm acesso a cada um. Em **Editar**, liga o login único de um app
   integrado e gera as credenciais dele.
 
 Por segurança, o administrador não consegue rebaixar, desativar nem excluir a
@@ -172,28 +183,28 @@ em [`backend/requests.http`](backend/requests.http).
 | POST   | `/auth/login`        | público    | Login com `login` (usuário ou e-mail) e `password`; abre a sessão no cookie e devolve `{ user }` |
 | POST   | `/auth/logout`       | público    | Encerra a sessão deste navegador na hora (204, mesmo sem sessão) |
 | GET    | `/auth/me`           | logado     | Dados do usuário logado                       |
-| GET    | `/systems/mine`      | logado     | Sistemas ativos que o usuário pode acessar    |
-| GET    | `/systems`           | admin      | Todos os sistemas (inclusive inativos)        |
-| GET    | `/systems/:id`       | admin      | Um sistema                                    |
-| POST   | `/systems`           | admin      | Cria sistema (`name`, `url`, `description`, `iconUrl`, `isActive`) |
-| PATCH  | `/systems/:id`       | admin      | Atualiza sistema                              |
-| DELETE | `/systems/:id`       | admin      | Exclui sistema                                |
+| GET    | `/systems/mine`      | logado     | Apps ativos que o usuário pode acessar    |
+| GET    | `/systems`           | admin      | Todos os apps (inclusive inativos)        |
+| GET    | `/systems/:id`       | admin      | Um app                                    |
+| POST   | `/systems`           | admin      | Cria app (`name`, `url`, `description`, `iconUrl`, `isActive`) |
+| PATCH  | `/systems/:id`       | admin      | Atualiza app                              |
+| DELETE | `/systems/:id`       | admin      | Exclui app                                |
 | PUT    | `/systems/:id/integration` | admin | Liga o login único (devolve as credenciais uma vez) ou muda os endereços |
 | POST   | `/systems/:id/integration/secret` | admin | Gera um segredo novo; o anterior deixa de valer |
 | DELETE | `/systems/:id/integration` | admin | Desliga o login único                         |
 | GET    | `/oidc/interaction/:uid` | público | Passagem do login único: segue o login, ou leva à tela de login ou à de sem acesso |
-| GET    | `/users`             | admin      | Lista usuários com seus sistemas              |
+| GET    | `/users`             | admin      | Lista usuários com seus apps              |
 | GET    | `/users/:id`         | admin      | Um usuário                                    |
 | POST   | `/users`             | admin      | Cria usuário (`username` e `systemIds` opcionais) |
 | PATCH  | `/users/:id`         | admin      | Atualiza usuário (inclusive senha e papel)    |
 | DELETE | `/users/:id`         | admin      | Exclui usuário                                |
-| PUT    | `/users/:id/systems` | admin      | Define a lista de sistemas do usuário         |
+| PUT    | `/users/:id/systems` | admin      | Define a lista de apps do usuário         |
 
 Fora de `/api`, o login único responde em `/.well-known/openid-configuration` e
 em `/oidc/*`, como descreve o [INTEGRACAO.md](INTEGRACAO.md).
 
-O administrador vê todos os sistemas ativos na tela inicial; os demais
-usuários veem apenas os sistemas vinculados a eles.
+O administrador vê todos os apps ativos na tela inicial; os demais
+usuários veem apenas os apps vinculados a eles.
 
 ## Segurança
 
@@ -215,15 +226,15 @@ usuários veem apenas os sistemas vinculados a eles.
   declarar quem pode acessá-la, e o que não declara é negado.
 - Rate limit: 5 tentativas de login por minuto por IP, 10 cadastros por hora
   por IP e `THROTTLE_LIMIT` requisições por minuto nas demais rotas.
-- O cadastro público só cria usuários comuns, ativos e sem sistemas: papel,
-  status e sistemas enviados no corpo são descartados. Ele revela se um
+- O cadastro público só cria usuários comuns, ativos e sem apps: papel,
+  status e apps enviados no corpo são descartados. Ele revela se um
   usuário ou e-mail já existe (409), o normal num cadastro.
 - **Login único** com a biblioteca certificada `oidc-provider`: PKCE
   obrigatório, endereços de retorno exatos, tokens de 5 minutos assinados com
   ES256 e presos à sessão da Central. As chaves privadas ficam cifradas no banco
-  (`OIDC_SECRET`), e códigos, tokens e segredos dos sistemas, só como hash.
+  (`OIDC_SECRET`), e códigos, tokens e segredos dos apps, só como hash.
 - `helmet` (cabeçalhos de segurança), CORS restrito a `CORS_ORIGINS`,
-  validação de toda entrada com Zod e URLs de sistemas limitadas a http/https.
+  validação de toda entrada com Zod e URLs de apps limitadas a http/https.
 - O administrador não consegue excluir, desativar ou rebaixar a si mesmo.
 - Variáveis de ambiente validadas na inicialização: a API não sobe com
   configuração faltando, nem em produção com as contas de desenvolvimento
@@ -234,9 +245,9 @@ usuários veem apenas os sistemas vinculados a eles.
 Além de portal, a Central é o login das outras aplicações: uma aplicação
 integrada não tem login próprio, entra pela Central (OpenID Connect) e sai junto
 quando a sessão da Central acaba, em qualquer das duas pontas. Só entra quem o
-administrador liberou. Sistemas do tipo link só abrem o endereço.
+administrador liberou. Apps do tipo link só abrem o endereço.
 
-Para ligar: em **Administração → Sistemas**, abra **Editar → Ligar login único**,
+Para ligar: em **Administração → Apps**, abra **Editar → Ligar login único**,
 confira os endereços e cole no `.env` da aplicação as credenciais que aparecem.
 O contrato, com o que cada aplicação precisa ter, está em
 [INTEGRACAO.md](INTEGRACAO.md).

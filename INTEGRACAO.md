@@ -5,27 +5,27 @@
 > arquivo é o contrato entre a Central e as aplicações apontadas por ela: uma
 > mudança aqui vale para as duas pontas.
 
-## Dois tipos de sistema
+## Dois tipos de app
 
 | Tipo | Como funciona | Login |
 | --- | --- | --- |
 | **Link** | A Central só abre a URL da aplicação. | Fica a cargo da aplicação, que pode nem ter login. |
 | **Integrado** | A aplicação não tem login próprio: quem diz quem é o usuário é a Central. | Login único e saída única com a Central. |
 
-Os sistemas do tipo link continuam funcionando sem mudança nenhuma.
+Os apps do tipo link continuam funcionando sem mudança nenhuma.
 
 ## Regras do contrato
 
 1. **Quem autentica é a Central.** A aplicação integrada não tem tela de login,
    cadastro nem senha.
-2. **Só entra quem a Central libera:** usuário ativo e com o sistema liberado
+2. **Só entra quem a Central libera:** usuário ativo e com o app liberado
    na administração da Central.
 3. **A sessão é uma só.** A sessão da aplicação depende da sessão da Central, e
    quando uma termina, terminam todas:
    - sair na Central encerra a Central e todas as aplicações abertas;
    - sair numa aplicação encerra essa aplicação, a Central e as outras;
    - se a sessão da Central expirar, se o usuário for desativado ou se perder o
-     acesso ao sistema, a aplicação encerra a sessão.
+     acesso ao app, a aplicação encerra a sessão.
 4. **Protocolo padrão:** OpenID Connect (fluxo *authorization code* com PKCE)
    e OpenID Connect Back-Channel Logout. Nada de formato próprio, token na URL
    ou segredo compartilhado.
@@ -45,7 +45,7 @@ sequenceDiagram
     N->>A: abre a aplicação (pelo portal ou direto)
     A-->>N: sem sessão, redireciona para a Central
     N->>C: /authorize (client_id, redirect_uri, PKCE, state, nonce)
-    Note over C: já entrou? usuário ativo?<br/>sistema liberado?
+    Note over C: já entrou? usuário ativo?<br/>app liberado?
     C-->>N: pede a senha, se preciso, e volta com um code
     N->>A: /callback?code&state
     A->>C: troca o code por tokens (com client_secret)
@@ -54,8 +54,8 @@ sequenceDiagram
 ```
 
 Se o usuário já entrou na Central, a senha não é pedida de novo: ele clica no
-sistema no portal e já entra. Se o sistema não está liberado para ele, a Central
-mostra a tela "Este sistema não está liberado para você" e não emite nada.
+app no portal e já entra. Se o app não está liberado para ele, a Central
+mostra a tela "Este app não está liberado para você" e não emite nada.
 
 ### Quando o login cai
 
@@ -94,9 +94,9 @@ ficar sem mexer nela (`SESSION_IDLE_TTL`). A validade máxima desde o login
 
 ### Cadastro na Central
 
-Em **Administração → Sistemas**, cadastre o sistema (nome, URL, descrição e
+Em **Administração → Apps**, cadastre o app (nome, URL, descrição e
 ícone), abra **Editar** e clique em **Ligar login único**. A Central já sugere os
-endereços do modelo padrão, a partir da URL do sistema:
+endereços do modelo padrão, a partir da URL do app:
 
 | Campo na tela | Exemplo | Para quê |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ endereços do modelo padrão, a partir da URL do sistema:
 
 Ao ligar, a Central gera o `client_id` e o `client_secret` e mostra os dois **uma
 vez**, prontos para colar no `.env` da aplicação. Perdeu o segredo? **Gerar novo
-segredo** troca, e o anterior deixa de valer na hora. Depois, libere o sistema
+segredo** troca, e o anterior deixa de valer na hora. Depois, libere o app
 para quem vai usar, em **Administração → Usuários**.
 
 ### Variáveis de ambiente do backend
@@ -116,7 +116,7 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
 | Variável | Exemplo | O que é |
 | --- | --- | --- |
 | `CENTRAL_ISSUER` | `http://localhost:8080` | Endereço público da Central (o `iss` dos tokens). Obrigatória. |
-| `CENTRAL_CLIENT_ID` | `agenda-1a2b3c4d` | Gerado no cadastro do sistema na Central. Obrigatória. |
+| `CENTRAL_CLIENT_ID` | `agenda-1a2b3c4d` | Gerado no cadastro do app na Central. Obrigatória. |
 | `CENTRAL_CLIENT_SECRET` | (segredo) | Gerado no cadastro e mostrado uma vez. Obrigatória; nunca vai para o git. |
 | `APP_URL` | `http://localhost:8090` | Endereço público da aplicação, usado para montar a URL de retorno. Obrigatória. |
 | `LOCALHOST_GATEWAY` | `host.docker.internal` | Só em container na mesma máquina: por onde se chega ao `localhost` do computador (veja [Rodando tudo na mesma máquina](#rodando-tudo-na-mesma-máquina)). Vazia fora do Docker. |
@@ -193,7 +193,7 @@ aplicações e este contrato contam com os endereços dela.
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Central | 8080 | 3000 | 5432 | 5173 | 8443 |
 | 1 | Hábitos (`habits`) | 8090 | 3010 | 5442 | 5183 | 8453 |
-| 2 | Filmes Assistidos (`movies`) | 8100 | 3020 | 5452 | 5193 | 8463 |
+| 2 | Minha Coleção (`movies`) | 8100 | 3020 | 5452 | 5193 | 8463 |
 
 **Próxima faixa livre: 3** (site 8110, API 3030, PostgreSQL 5462, Vite 5203, HTTPS 8473).
 
@@ -276,7 +276,7 @@ cadastrados precisam ser os do IP, e todos passam a usá-los, inclusive neste co
 1. No `.env` da Central: `LAN_HOST=<IP>` e `OIDC_ISSUER=https://<IP>:8443`.
 2. No `.env` de cada aplicação: `LAN_HOST=<IP>`, `APP_URL=https://<IP>:<porta HTTPS>` e
    `CENTRAL_ISSUER=https://<IP>:8443`.
-3. Na Central, em **Administração → Sistemas → Editar**, troque a URL e os três
+3. Na Central, em **Administração → Apps → Editar**, troque a URL e os três
    endereços do login único. "Retorno do login" e "Retorno da saída" aceitam mais de
    um; o "Aviso de saída", não.
 
@@ -291,7 +291,7 @@ Se o IP mudar, os três passos se repetem: reserve-o no roteador.
 | Tokens e códigos no banco, presos à sessão da Central: sessão encerrada, tudo o que saiu dela deixa de valer | `backend/src/oidc/oidc.store.ts`, `central-sessions.service.ts` |
 | Chaves ES256: criadas sozinhas, cifradas no banco com `OIDC_SECRET`, trocadas a cada 90 dias | `backend/src/oidc/signing-keys.service.ts` |
 | Aviso de saída, na hora e numa varredura por minuto (sessão que venceu sozinha) | `backend/src/oidc/logout-notices.service.ts` |
-| Quem avisa que algo mudou: saída, usuário desativado ou excluído, acesso tirado, sistema inativado | `backend/src/access/access-changes.ts` |
+| Quem avisa que algo mudou: saída, usuário desativado ou excluído, acesso tirado, app inativado | `backend/src/access/access-changes.ts` |
 | Cadastro do login único; o segredo fica só como hash | `backend/src/systems/`, `frontend/src/pages/admin/IntegrationDialog.tsx` |
 
 O que vale para toda aplicação integrada:
