@@ -17,8 +17,8 @@ export function upsert<T extends { id: string; name: string }>(list: T[], item: 
 }
 
 /**
- * Usuários e sistemas, carregados juntos: a tela de usuários precisa dos
- * sistemas para liberar acesso, e a de sistemas conta quem tem acesso.
+ * Usuários e apps, carregados juntos: a tela de usuários precisa dos
+ * apps para liberar acesso, e a de apps conta quem tem acesso.
  */
 export function useAdminData() {
   const [state, setState] = useState<State>({ status: 'loading' })

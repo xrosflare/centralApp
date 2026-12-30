@@ -13,8 +13,8 @@ export const createSystemSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'O nome do sistema deve ter pelo menos 2 caracteres')
-    .max(120, 'O nome do sistema deve ter no máximo 120 caracteres'),
+    .min(2, 'O nome do app deve ter pelo menos 2 caracteres')
+    .max(120, 'O nome do app deve ter no máximo 120 caracteres'),
   description: z
     .string()
     .trim()

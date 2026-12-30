@@ -28,10 +28,9 @@ Nada por enquanto.
   `lib/format`, `api/client`, `PasswordField`, `RequireAuth`, `RequireAdmin`,
   `AuthProvider`, `AppShell`, os avisos, o erro de senha no login e, nas
   telas de cadastro e de administração, o aviso de criar e excluir e o erro
-  de e-mail repetido. Faltam o login que dá certo levando à página pedida, a
-  tela de início, a edição nos diálogos de usuário e sistema (liberação de
-  sistemas, proteções do próprio admin), o erro e o "Tentar de novo" do
-  `useAdminData`, o `ThemeToggle` e o `useTheme`.
+  de e-mail repetido. Faltam o login que dá certo levando à página pedida, a edição
+  nos diálogos de usuário e app (liberação de apps, proteções do próprio admin), o
+  erro e o "Tentar de novo" do `useAdminData`, o `ThemeToggle` e o `useTheme`.
   *Origem:* criação do TESTES.md (2026-12-25).
 - [ ] **Atualização automática de dependências** (infra). Configurar o
   Dependabot para o npm do `backend/` e do `frontend/`, os Dockerfiles e as
@@ -52,12 +51,10 @@ Nada por enquanto.
   cabe uma tela "onde estou conectado" com "sair dos outros dispositivos"
   (`SessionService.list` e `revoke`). *Origem:* revisão das pendências
   (2026-12-25), completada na sessão revogável (2026-12-25).
-- [ ] **Entrar pelo IP da máquina na rede local** (infra, segurança). O
-  cookie de sessão é `Secure`: o navegador só o aceita em `https` ou em
-  `http://localhost`. Abrir por `http://192.168.x.x:8080` (outro aparelho na
-  rede) faz o login responder 200 e a próxima chamada dar 401. Quando for
-  preciso, sirva o site em `https` (proxy com certificado) em vez de
-  desligar o `Secure`. *Origem:* sessão revogável (2026-12-25).
+- [ ] **Rede local num aparelho de verdade** (frontend, infra). O acesso pelo IP foi
+  testado neste computador, no Chrome, no Firefox e no WebKit do Playwright. Falta
+  instalar o certificado num iPhone e num Android e percorrer o app, com o login único.
+  *Origem:* acesso pela rede local (2026-12-27).
 - [ ] **Versão do Node alinhada** (infra, docs). O README pede Node 22+, mas as
   imagens Docker e o CI usam o 24, e não há `.nvmrc` nem `engines` nos
   `package.json`. *Origem:* criação do CI (2026-12-25).

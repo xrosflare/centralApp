@@ -9,7 +9,7 @@ const open = (query: string) =>
 describe('LoginProblemPage', () => {
   it('explica o erro em português e mostra o código para o administrador', () => {
     open('?codigo=invalid_client')
-    expect(screen.getByRole('alert')).toHaveTextContent('A Central não reconhece este sistema')
+    expect(screen.getByRole('alert')).toHaveTextContent('A Central não reconhece este app')
     expect(screen.getByText('invalid_client')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Voltar para a Central' })).toHaveAttribute('href', '/')
   })

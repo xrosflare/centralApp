@@ -151,6 +151,30 @@ jobs:
             --header 'Origin: https://malicioso.exemplo.com' --header 'Sec-Fetch-Site: cross-site' \
             http://localhost:8080/api/auth/logout)"
           test "$status" = 403
+      - name: Teste de fumaça pela rede local (https no IP da máquina)
+        run: |
+          set -euo pipefail
+          lan="$(hostname --all-ip-addresses | awk '{print $1}')"
+          LAN_HOST="$lan" docker compose up --detach --wait --wait-timeout 180
+          site="https://$lan:8443"
+          root="$HOME/.local-https/public/ca.crt"
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          refused() { if curl --silent --max-time 5 --output /dev/null "$@"; then echo "respondeu: $*"; return 1; fi; }
+          # Com o certificado raiz instalado, o site e a API abrem; sem ele, nada abre.
+          curl --fail --silent --show-error --cacert "$root" "$site/" | grep -q '<div id="root">'
+          curl --fail --silent --show-error --cacert "$root" "$site/api/health" | grep -q '"status":"ok"'
+          refused "$site/"
+          # O http no IP leva ao https e entrega o certificado para instalar.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' \
+            "http://$lan:8080/pagina?x=1")" = "302 $site/pagina?x=1"
+          curl --fail --silent --show-error "http://$lan:8080/certificado.crt" | cmp - "$root"
+          # O endereço da rede é origem confiável sem estar no CORS_ORIGINS; outro, não.
+          test "$(status --cacert "$root" --request POST --header "Origin: $site" "$site/api/auth/logout")" = 204
+          test "$(status --cacert "$root" --request POST --header 'Origin: https://192.168.255.1' "$site/api/auth/logout")" = 403
+          # Na rede aparece só o site: banco e API atendem apenas nesta máquina.
+          refused "http://$lan:3000/api/health"
+          refused "telnet://$lan:5432"
+          curl --fail --silent --show-error "http://localhost:3000/api/health" | grep -q '"status":"ok"'
       - name: Logs dos containers, se algo falhou
         if: failure()
         run: docker compose logs

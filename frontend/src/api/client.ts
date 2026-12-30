@@ -146,7 +146,7 @@ export const systemsApi = {
   /** Troca o segredo: o anterior deixa de valer na hora. */
   renewSecret: (id: string) =>
     request<IntegrationResult>(`${byId('/systems', id)}/integration/secret`, { method: 'POST' }),
-  /** Desliga o login único: o sistema volta a ser só um link. */
+  /** Desliga o login único: o app volta a ser só um link. */
   removeIntegration: (id: string) =>
     request<AdminSystem>(`${byId('/systems', id)}/integration`, { method: 'DELETE' }),
 }
@@ -157,7 +157,7 @@ export const usersApi = {
   create: (data: NewUserInput) => request<AdminUser>('/users', { method: 'POST', json: data }),
   update: (id: string, data: UserChanges) =>
     request<AdminUser>(byId('/users', id), { method: 'PATCH', json: data }),
-  /** Substitui a lista de sistemas liberados. */
+  /** Substitui a lista de apps liberados. */
   setSystems: (id: string, systemIds: string[]) =>
     request<AdminUser>(`${byId('/users', id)}/systems`, { method: 'PUT', json: { systemIds } }),
   remove: (id: string) => request<void>(byId('/users', id), { method: 'DELETE' }),

@@ -10,7 +10,7 @@ interface SystemSocketProps {
   placeholder?: boolean
 }
 
-/** O soquete de um sistema: o ícone (só http/https) ou as iniciais do nome. */
+/** O soquete de um app: o ícone (só http/https) ou as iniciais do nome. */
 export function SystemSocket({ name = '', iconUrl = null, size = 'md', placeholder = false }: SystemSocketProps) {
   const [iconFailed, setIconFailed] = useState(false)
   const showIcon = !placeholder && iconUrl && safeHost(iconUrl) && !iconFailed

@@ -5,7 +5,7 @@ const LOGIN_RETURN = '/api/auth/oidc/central/callback'
 const LOGOUT_RETURN = '/saiu'
 const LOGOUT_NOTICE = '/api/auth/backchannel-logout'
 
-/** Endereços que um sistema no modelo padrão usa, a partir do endereço dele. */
+/** Endereços que um app no modelo padrão usa, a partir do endereço dele. */
 export function suggestedAddresses(systemUrl: string): IntegrationInput {
   const { origin } = new URL(systemUrl)
   return {

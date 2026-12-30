@@ -112,7 +112,7 @@ export function UsersAdminPage() {
                     Perfil
                   </th>
                   <th scope="col" className={styles.optional}>
-                    Sistemas
+                    Apps
                   </th>
                   <th scope="col">Status</th>
                   <th scope="col">

@@ -50,7 +50,7 @@ export function LoginPage() {
         <h2 className={styles.title}>Entrar</h2>
         <p className={styles.subtitle}>
           {continueTo
-            ? 'Entre com a sua conta da Central para abrir o sistema.'
+            ? 'Entre com a sua conta da Central para abrir o app.'
             : 'Use seu usuário ou e-mail e a senha cadastrados na Central.'}
         </p>
       </div>

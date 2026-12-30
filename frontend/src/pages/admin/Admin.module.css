@@ -436,7 +436,7 @@
   font-size: 0.9375rem;
 }
 
-/* Acesso aos sistemas: cada sistema é uma porta. Liberada, a lâmpada acende. */
+/* Acesso aos apps: cada app é uma porta. Liberada, a lâmpada acende. */
 .portsHint {
   margin-bottom: 0.75rem;
 }
@@ -597,7 +597,7 @@
   font-size: 0.9375rem;
 }
 
-/* Prévia do sistema como aparece na tela inicial. */
+/* Prévia do app como aparece na tela inicial. */
 .preview {
   margin: 0;
   padding: 0;

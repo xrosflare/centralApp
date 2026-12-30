@@ -8,7 +8,7 @@ export function safeHost(url: string): string | null {
   }
 }
 
-/** Duas letras para o soquete de um sistema sem ícone ("Recursos Humanos" → "RH"). */
+/** Duas letras para o soquete de um app sem ícone ("Recursos Humanos" → "RH"). */
 export function initials(name: string): string {
   // Só letras e números contam: "Contabilidade (teste)" → "CT", não "C(".
   const words = name

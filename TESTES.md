@@ -126,7 +126,7 @@ máquinas do GitHub, sem servidor nem segredos:
 | Backend (lint, unitários, build) | `npm run lint`, `npm test` e `npm run build` no `backend/` |
 | Frontend (lint, testes, build) | o mesmo no `frontend/` |
 | Backend e2e (cadastro aberto / fechado) | `npm run test:e2e` contra o PostgreSQL do `database/`, uma vez com `SIGNUP_ENABLED=true` e outra com `false` |
-| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão e a proteção contra CSRF (POST do próprio site 204, de outra origem 403) |
+| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão e a proteção contra CSRF (POST do próprio site 204, de outra origem 403); depois, com `LAN_HOST`, o https no IP da máquina: certificado, redirecionamento e só o site à vista |
 
 - Um PR só está pronto com todos os jobs verdes. Se o CI falhar, corrija na
   mesma branch e registre a lição em `aprendizado/`.

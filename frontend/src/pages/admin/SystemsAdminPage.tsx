@@ -11,18 +11,18 @@ import styles from './Admin.module.css'
 
 function summarize(systems: System[]): string {
   const inactive = systems.filter((system) => !system.isActive).length
-  const total = plural(systems.length, 'sistema', 'sistemas')
+  const total = plural(systems.length, 'app', 'apps')
   return inactive > 0 ? `${total}, ${plural(inactive, 'inativo', 'inativos')}.` : `${total}.`
 }
 
 export function SystemsAdminPage() {
-  useDocumentTitle('Sistemas')
+  useDocumentTitle('Apps')
   const { state, retry, update } = useAdminData()
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<AdminSystem | 'new' | null>(null)
   const [integrating, setIntegrating] = useState<AdminSystem | null>(null)
 
-  /** Quantos usuários têm cada sistema liberado. */
+  /** Quantos usuários têm cada app liberado. */
   const access = useMemo(() => {
     const counts = new Map<string, number>()
     if (state.status !== 'ready') return counts
@@ -45,7 +45,7 @@ export function SystemsAdminPage() {
     update((data) => ({
       ...data,
       systems: upsert(data.systems, system),
-      // O nome também aparece na lista de sistemas de cada usuário.
+      // O nome também aparece na lista de apps de cada usuário.
       users: data.users.map((user) => ({
         ...user,
         systems: user.systems.map((current) => (current.id === system.id ? { ...current, name: system.name } : current)),
@@ -68,7 +68,7 @@ export function SystemsAdminPage() {
       <div className={styles.toolbar}>
         <div>
           <h1 id="admin-systems-title" className={styles.title}>
-            Sistemas
+            Apps
           </h1>
           <p className={styles.summary}>
             {state.status === 'ready' ? summarize(state.systems) : 'Os atalhos que aparecem na tela inicial.'}
@@ -78,7 +78,7 @@ export function SystemsAdminPage() {
           {state.status === 'ready' && state.systems.length > 0 && (
             <>
               <label htmlFor="system-search" className="visually-hidden">
-                Buscar sistema
+                Buscar app
               </label>
               <input
                 id="system-search"
@@ -96,16 +96,16 @@ export function SystemsAdminPage() {
             disabled={state.status !== 'ready'}
             onClick={() => setEditing('new')}
           >
-            Novo sistema
+            Novo app
           </button>
         </div>
       </div>
 
-      {state.status === 'loading' && <p className={styles.status}>Carregando sistemas…</p>}
+      {state.status === 'loading' && <p className={styles.status}>Carregando apps…</p>}
 
       {state.status === 'error' && (
         <div className={styles.empty} role="alert">
-          <h2 className={styles.emptyTitle}>Os sistemas não carregaram</h2>
+          <h2 className={styles.emptyTitle}>Os apps não carregaram</h2>
           <p>{state.message}</p>
           <button type="button" className={`${styles.button} ${styles.primary}`} onClick={retry}>
             Tentar de novo
@@ -115,10 +115,10 @@ export function SystemsAdminPage() {
 
       {state.status === 'ready' && state.systems.length === 0 && (
         <div className={styles.empty}>
-          <h2 className={styles.emptyTitle}>Nenhum sistema cadastrado</h2>
+          <h2 className={styles.emptyTitle}>Nenhum app cadastrado</h2>
           <p>Cadastre o primeiro: ele vira um atalho na tela inicial de quem tiver acesso.</p>
           <button type="button" className={`${styles.button} ${styles.primary}`} onClick={() => setEditing('new')}>
-            Cadastrar sistema
+            Cadastrar app
           </button>
         </div>
       )}
@@ -126,13 +126,13 @@ export function SystemsAdminPage() {
       {state.status === 'ready' &&
         state.systems.length > 0 &&
         (visible.length === 0 ? (
-          <p className={styles.status}>Nenhum sistema encontrado para “{query.trim()}”.</p>
+          <p className={styles.status}>Nenhum app encontrado para “{query.trim()}”.</p>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th scope="col">Sistema</th>
+                  <th scope="col">App</th>
                   <th scope="col" className={styles.optional}>
                     Endereço
                   </th>

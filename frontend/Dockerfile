@@ -16,10 +16,13 @@ RUN npm run build
 
 # ---- 2. nginx com os arquivos estáticos ----
 FROM nginx:1.29-alpine AS runtime
+# openssl: cria o certificado da rede local quando há LAN_HOST.
+RUN apk add --no-cache openssl
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=755 lan-https.sh /docker-entrypoint.d/40-lan-https.sh
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 80 443
 
 HEALTHCHECK --interval=10s --timeout=5s --retries=5 \
   CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1

@@ -3,7 +3,7 @@ import { safeHost } from '../lib/format'
 import { SystemSocket } from './SystemSocket'
 import styles from './SystemPort.module.css'
 
-/** Uma "porta" do painel: abre o sistema em uma nova aba. */
+/** Uma "porta" do painel: abre o app em uma nova aba. */
 export function SystemPort({ system }: { system: System }) {
   const host = safeHost(system.url)
   if (!host) return null
