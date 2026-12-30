@@ -50,15 +50,17 @@ export class CentralSessions {
 
   /**
    * Usar uma aplicação também é usar a Central: quando ela renova o acesso, o
-   * prazo sem uso da sessão central recomeça. A validade máxima não muda.
+   * prazo sem uso da sessão central recomeça. A validade máxima não muda. O registro
+   * vem depois da resposta e pode atrasar: sessão já vencida continua vencida.
    */
   async touchByUid(uid: string): Promise<void> {
     await this.dataSource.query(
       `UPDATE sessions s SET last_active_at = now()
          FROM oidc_payloads p
         WHERE p.model = 'Session' AND p.uid = $1
-          AND s.id = p.central_session_id AND s.last_active_at < now()`,
-      [uid],
+          AND s.id = p.central_session_id AND s.last_active_at < now()
+          AND s.last_active_at > now() - make_interval(secs => $2)`,
+      [uid, this.idleSeconds],
     );
   }
 

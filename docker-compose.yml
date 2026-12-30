@@ -1,11 +1,12 @@
 # Central App em containers: banco, API e frontend.
 #
 #   Tudo:              docker compose up -d --build   -> http://localhost:8080
+#   Em outro aparelho: LAN_HOST no .env               -> https://<LAN_HOST>:8443
 #   Só o banco (dev):  docker compose up -d db
 #
 # As variáveis vêm do arquivo .env na raiz (copie de .env.example).
 #
-# Portas e nomes daqui são RESERVADOS para a Central (8080, 3000, 5432; projeto
+# Portas e nomes daqui são RESERVADOS para a Central (8080, 3000, 5432, 8443; projeto
 # centralapp, containers central-app-*, volume centralapp_pgdata). Outras
 # aplicações usam a própria faixa: INTEGRACAO.md, "Portas e nomes de cada
 # aplicação".
@@ -23,7 +24,8 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-central}
       POSTGRES_DB: ${DB_NAME:-central_app}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      # Só neste computador: na rede local, aparece apenas o site.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -42,6 +44,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       # O frontend (nginx) fica na frente da API: confia no IP repassado por ele.
       TRUST_PROXY: "true"
+      # Rede local: o IP deste computador e a porta do https (serviço frontend).
+      LAN_HOST: ${LAN_HOST:-}
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
+      LAN_CA_FILE: /https/ca.crt
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-central}
@@ -70,7 +76,10 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "${BACKEND_PORT:-3000}:3000"
+      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+    volumes:
+      # Só a parte pública do certificado, para avisar a saída aos apps pelo IP.
+      - ${LOCAL_HTTPS_DIR:-~/.local-https}/public:/https:ro
 
   frontend:
     build:
@@ -82,8 +91,16 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      # Com LAN_HOST, cria o certificado e atende também em https (lan-https.sh).
+      LAN_HOST: ${LAN_HOST:-}
+      HTTPS_PORT: ${HTTPS_PORT:-8443}
     ports:
       - "${FRONTEND_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      # Certificado raiz, um só para todos os apps desta máquina.
+      - ${LOCAL_HTTPS_DIR:-~/.local-https}:/https
 
 volumes:
   pgdata:

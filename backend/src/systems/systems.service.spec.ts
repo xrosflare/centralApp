@@ -137,6 +137,7 @@ describe('SystemsService: login único', () => {
     await expect(service.removeIntegration(ID)).rejects.toThrow(
       NotFoundException,
     );
+    await expect(service.findOne(ID)).rejects.toThrow('App não encontrado');
   });
 
   it('o usuário comum só entra no que foi liberado; o admin, em tudo que está ativo', async () => {

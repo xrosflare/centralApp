@@ -224,7 +224,7 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
                   />
                   <span className={styles.optionText}>
                     <strong>Usuário comum</strong>
-                    <span className={styles.hint}>Vê só os sistemas liberados abaixo.</span>
+                    <span className={styles.hint}>Vê só os apps liberados abaixo.</span>
                   </span>
                 </label>
                 <label className={styles.option}>
@@ -236,7 +236,7 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
                   />
                   <span className={styles.optionText}>
                     <strong>Administrador</strong>
-                    <span className={styles.hint}>Vê todos os sistemas e administra a Central.</span>
+                    <span className={styles.hint}>Vê todos os apps e administra a Central.</span>
                   </span>
                 </label>
               </div>
@@ -256,23 +256,23 @@ export function UserDialog({ user, systems, currentUserId, onClose, onSaved, onD
             </label>
 
             <fieldset className={styles.fieldset}>
-              <legend className={styles.legend}>Acesso aos sistemas</legend>
+              <legend className={styles.legend}>Acesso aos apps</legend>
               {values.role === 'admin' ? (
                 <p className={styles.hint}>
-                  Administradores veem todos os sistemas ativos, sem precisar liberar um a um.
+                  Administradores veem todos os apps ativos, sem precisar liberar um a um.
                 </p>
               ) : systems.length === 0 ? (
                 <p className={styles.hint}>
-                  Nenhum sistema cadastrado ainda.{' '}
-                  <Link to="/admin/sistemas" className={styles.link}>
-                    Cadastre o primeiro em Sistemas.
+                  Nenhum app cadastrado ainda.{' '}
+                  <Link to="/admin/apps" className={styles.link}>
+                    Cadastre o primeiro em Apps.
                   </Link>
                 </p>
               ) : (
                 <>
                   <p className={`${styles.hint} ${styles.portsHint}`}>
                     {granted === 0
-                      ? 'Nenhum liberado. Ligue os sistemas que esta conta pode abrir.'
+                      ? 'Nenhum liberado. Ligue os apps que esta conta pode abrir.'
                       : `${granted} de ${systems.length} liberados. Ligue ou desligue cada porta.`}
                   </p>
                   <ul className={styles.ports}>

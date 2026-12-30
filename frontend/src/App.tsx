@@ -23,7 +23,7 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/criar-conta" element={<SignupPage />} />
-            {/* O login único para aqui quando não dá para voltar ao sistema. */}
+            {/* O login único para aqui quando não dá para voltar ao app. */}
             <Route path="/sem-acesso" element={<NoAccessPage />} />
             <Route path="/problema-no-login" element={<LoginProblemPage />} />
           </Route>
@@ -46,7 +46,9 @@ export default function App() {
             >
               <Route index element={<Navigate to="usuarios" replace />} />
               <Route path="usuarios" element={<UsersAdminPage />} />
-              <Route path="sistemas" element={<SystemsAdminPage />} />
+              <Route path="apps" element={<SystemsAdminPage />} />
+              {/* O endereço antigo, de quem o guardou nos favoritos. */}
+              <Route path="sistemas" element={<Navigate to="/admin/apps" replace />} />
             </Route>
           </Route>
 

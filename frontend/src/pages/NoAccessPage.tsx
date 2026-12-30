@@ -6,7 +6,7 @@ import { leaveFor } from '../lib/leave'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import styles from '../components/Form.module.css'
 
-/** A pessoa entrou na Central, mas o sistema que ela abriu não está liberado para ela. */
+/** A pessoa entrou na Central, mas o app que ela abriu não está liberado para ela. */
 export function NoAccessPage() {
   useDocumentTitle('Sem acesso')
   const { state, logout } = useAuth()
@@ -36,7 +36,7 @@ export function NoAccessPage() {
   return (
     <div className={styles.form}>
       <div className={styles.heading}>
-        <h2 className={styles.title}>Este sistema não está liberado para você</h2>
+        <h2 className={styles.title}>Este app não está liberado para você</h2>
         <p className={styles.subtitle}>
           Você entrou como <strong className={styles.who}>{state.user.name}</strong>. Peça a um administrador
           da Central para liberar o seu acesso.
@@ -47,7 +47,7 @@ export function NoAccessPage() {
         Já liberaram, tentar de novo
       </button>
       <Link to="/" className={styles.secondary}>
-        Ver meus sistemas
+        Ver meus apps
       </Link>
 
       <div className={styles.switchAccount}>

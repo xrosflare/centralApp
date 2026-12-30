@@ -11,14 +11,14 @@ import { Lamp } from './Lamp'
 import styles from './Admin.module.css'
 
 interface SystemDialogProps {
-  /** `null` cria um sistema novo. */
+  /** `null` cria um app novo. */
   system: AdminSystem | null
   /** Quantos usuários têm acesso liberado (para avisar antes de excluir). */
   accessCount: number
   onClose: () => void
   onSaved: (system: AdminSystem) => void
   onDeleted: (system: AdminSystem) => void
-  /** Abre o login único do sistema, no lugar deste diálogo. */
+  /** Abre o login único do app, no lugar deste diálogo. */
   onIntegration: (system: AdminSystem) => void
 }
 
@@ -83,9 +83,9 @@ export function SystemDialog({
     try {
       const input = toInput(values)
       const saved = await toast.action(isNew ? systemsApi.create(input) : systemsApi.update(system.id, input), {
-        loading: isNew ? 'Criando sistema…' : 'Salvando alterações…',
-        success: (done) => (isNew ? `Sistema “${done.name}” criado.` : `Alterações em “${done.name}” salvas.`),
-        error: failure(isNew ? 'Não foi possível criar o sistema.' : 'Não foi possível salvar as alterações.'),
+        loading: isNew ? 'Criando app…' : 'Salvando alterações…',
+        success: (done) => (isNew ? `App “${done.name}” criado.` : `Alterações em “${done.name}” salvas.`),
+        error: failure(isNew ? 'Não foi possível criar o app.' : 'Não foi possível salvar as alterações.'),
       })
       onSaved(saved)
       close()
@@ -101,8 +101,8 @@ export function SystemDialog({
     try {
       await toast.action(systemsApi.remove(system.id), {
         loading: `Excluindo “${system.name}”…`,
-        success: `Sistema “${system.name}” excluído.`,
-        error: failure('Não foi possível excluir o sistema.'),
+        success: `App “${system.name}” excluído.`,
+        error: failure('Não foi possível excluir o app.'),
       })
       onDeleted(system)
       close()
@@ -117,11 +117,11 @@ export function SystemDialog({
 
   const input = toInput(values)
   const preview: System | null = safeHost(input.url)
-    ? { ...input, id: 'previa', name: input.name.trim() || 'Nome do sistema', createdAt: '', updatedAt: '' }
+    ? { ...input, id: 'previa', name: input.name.trim() || 'Nome do app', createdAt: '', updatedAt: '' }
     : null
 
   return (
-    <Dialog title={isNew ? 'Novo sistema' : `Editar ${system.name}`} onClose={onClose}>
+    <Dialog title={isNew ? 'Novo app' : `Editar ${system.name}`} onClose={onClose}>
       {(close) => (
         <form className={styles.dialogForm} onSubmit={(event) => void save(event, close)}>
           <div className={styles.dialogBody}>
@@ -180,7 +180,7 @@ export function SystemDialog({
                 onChange={(event) => set('description', event.target.value)}
               />
               <p id="system-description-hint" className={form.hint}>
-                Uma frase sobre o que o sistema faz. Na tela inicial aparecem até duas linhas.
+                Uma frase sobre o que o app faz. Na tela inicial aparecem até duas linhas.
               </p>
             </div>
 
@@ -213,7 +213,7 @@ export function SystemDialog({
                 onChange={(event) => set('isActive', event.target.checked)}
               />
               <span className={styles.optionText}>
-                <strong>Sistema ativo</strong>
+                <strong>App ativo</strong>
                 <span className={styles.hint}>
                   Inativo, some da tela inicial de todos; os acessos liberados ficam guardados.
                 </span>
@@ -225,7 +225,7 @@ export function SystemDialog({
                 <span className={styles.legend}>Login único</span>
                 <div className={styles.integrationRow}>
                   <Lamp on={system.integration !== null}>
-                    {system.integration ? 'Entra com a conta da Central' : 'O sistema tem login próprio'}
+                    {system.integration ? 'Entra com a conta da Central' : 'O app tem login próprio'}
                   </Lamp>
                   <button
                     type="button"
@@ -286,7 +286,7 @@ export function SystemDialog({
                     disabled={busy}
                     onClick={() => void remove(close)}
                   >
-                    {busy ? 'Excluindo…' : 'Excluir sistema'}
+                    {busy ? 'Excluindo…' : 'Excluir app'}
                   </button>
                 </div>
               </>
@@ -299,7 +299,7 @@ export function SystemDialog({
                     disabled={busy}
                     onClick={() => setConfirmingDelete(true)}
                   >
-                    Excluir sistema
+                    Excluir app
                   </button>
                 )}
                 <div className={styles.footerEnd}>
@@ -307,7 +307,7 @@ export function SystemDialog({
                     Cancelar
                   </button>
                   <button type="submit" className={`${styles.button} ${styles.primary}`} disabled={busy}>
-                    {busy ? 'Salvando…' : isNew ? 'Criar sistema' : 'Salvar alterações'}
+                    {busy ? 'Salvando…' : isNew ? 'Criar app' : 'Salvar alterações'}
                   </button>
                 </div>
               </>

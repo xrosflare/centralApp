@@ -40,12 +40,12 @@ describe('NoAccessPage', () => {
 
   it('diz com que conta a pessoa entrou e a quem pedir o acesso', () => {
     renderPage(signedIn)
-    expect(screen.getByRole('heading', { name: 'Este sistema não está liberado para você' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Este app não está liberado para você' })).toBeVisible()
     expect(screen.getByText('Ana Souza')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Ver meus sistemas' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Ver meus apps' })).toHaveAttribute('href', '/')
   })
 
-  it('tentar de novo volta ao login que o sistema pediu', async () => {
+  it('tentar de novo volta ao login que o app pediu', async () => {
     renderPage(signedIn)
     await userEvent.click(screen.getByRole('button', { name: 'Já liberaram, tentar de novo' }))
     expect(leaveFor).toHaveBeenCalledExactlyOnceWith(PENDING)

@@ -268,7 +268,7 @@ export class UsersService {
       }
       if (isPgError(error, PG_FOREIGN_KEY_VIOLATION)) {
         throw new BadRequestException(
-          'Um ou mais sistemas informados não existem',
+          'Um ou mais apps informados não existem',
         );
       }
       throw error;
@@ -287,6 +287,6 @@ async function assertSystemsExist(
   if (ids.length === 0) return;
   const found = await manager.countBy(System, { id: In(ids) });
   if (found !== ids.length) {
-    throw new BadRequestException('Um ou mais sistemas informados não existem');
+    throw new BadRequestException('Um ou mais apps informados não existem');
   }
 }

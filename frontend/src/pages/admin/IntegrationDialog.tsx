@@ -18,7 +18,7 @@ interface IntegrationDialogProps {
 type Step = 'form' | 'renew' | 'disconnect'
 
 /**
- * Login único de um sistema: liga, muda os endereços, troca o segredo e desliga.
+ * Login único de um app: liga, muda os endereços, troca o segredo e desliga.
  * O segredo só existe na resposta que o criou; por isso as credenciais tomam o
  * diálogo até a pessoa dizer que já copiou.
  */
@@ -128,14 +128,14 @@ export function IntegrationDialog({ system, onClose, onSaved }: IntegrationDialo
                 <Lamp on={integration !== null}>{integration ? 'Ligado' : 'Desligado'}</Lamp>
                 <p className={styles.hint}>
                   {integration
-                    ? 'O sistema usa a conta da Central. Só entra quem estiver liberado.'
-                    : 'Ligado, o sistema deixa de ter senha própria: entra quem tem conta na Central e está liberado, e sair de um lugar sai de todos.'}
+                    ? 'O app usa a conta da Central. Só entra quem estiver liberado.'
+                    : 'Ligado, o app deixa de ter senha própria: entra quem tem conta na Central e está liberado, e sair de um lugar sai de todos.'}
                 </p>
               </div>
 
               {integration && (
                 <div className={form.field}>
-                  <span className={styles.legend}>Identificação do sistema</span>
+                  <span className={styles.legend}>Identificação do app</span>
                   <code className={styles.code}>{integration.clientId}</code>
                 </div>
               )}
@@ -172,7 +172,7 @@ export function IntegrationDialog({ system, onClose, onSaved }: IntegrationDialo
                   onChange={(event) => set('backchannelLogoutUri', event.target.value)}
                 />
                 <p id="integration-backchannel-hint" className={form.hint}>
-                  A Central chama este endereço quando alguém sai ou perde o acesso, e o sistema encerra a
+                  A Central chama este endereço quando alguém sai ou perde o acesso, e o app encerra a
                   sessão na hora.
                 </p>
               </div>
@@ -219,7 +219,7 @@ export function IntegrationDialog({ system, onClose, onSaved }: IntegrationDialo
 
               {step === 'renew' && (
                 <Confirmation
-                  question="O segredo atual deixa de valer na hora: ninguém entra no sistema até você pôr o novo nele."
+                  question="O segredo atual deixa de valer na hora: ninguém entra no app até você pôr o novo nele."
                   action="Gerar novo segredo"
                   pending="Gerando…"
                   busy={busy}
@@ -229,7 +229,7 @@ export function IntegrationDialog({ system, onClose, onSaved }: IntegrationDialo
               )}
               {step === 'disconnect' && (
                 <Confirmation
-                  question="Quem está no sistema sai agora, e ninguém entra nele pela Central. O atalho no portal continua."
+                  question="Quem está no app sai agora, e ninguém entra nele pela Central. O atalho no portal continua."
                   action="Desligar login único"
                   pending="Desligando…"
                   danger
@@ -338,7 +338,7 @@ function CredentialsStep({ credentials, onDone }: { credentials: SystemCredentia
         </p>
         <div className={form.field}>
           <span id="credentials-label" className={styles.legend}>
-            Cole no arquivo .env do sistema
+            Cole no arquivo .env do app
           </span>
           <pre className={styles.code} tabIndex={0} role="group" aria-labelledby="credentials-label">
             {snippet}

@@ -18,16 +18,16 @@ const signedIn: AuthState = { status: 'authenticated', user: fakeUser() }
 
 const open = (page: ReactNode, path: string, state: AuthState) => renderWithAuth(page, { state, path })
 
-describe('Login pedido por um sistema (?continuar=)', () => {
+describe('Login pedido por um app (?continuar=)', () => {
   beforeEach(() => {
     vi.mocked(leaveFor).mockClear()
     stubApi({ 'GET /api/auth/options': () => json(200, { signupEnabled: true }) })
   })
 
-  it('o login diz que é para abrir o sistema e leva o pedido ao cadastro', async () => {
+  it('o login diz que é para abrir o app e leva o pedido ao cadastro', async () => {
     open(<LoginPage />, `/login${QUERY}`, anonymous)
 
-    expect(screen.getByText('Entre com a sua conta da Central para abrir o sistema.')).toBeVisible()
+    expect(screen.getByText('Entre com a sua conta da Central para abrir o app.')).toBeVisible()
     expect(await screen.findByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', `/criar-conta${QUERY}`)
     expect(leaveFor).not.toHaveBeenCalled()
   })
@@ -42,11 +42,11 @@ describe('Login pedido por um sistema (?continuar=)', () => {
   it.each([
     ['login', LoginPage, '/login'],
     ['cadastro', SignupPage, '/criar-conta'],
-  ])('depois do %s, volta ao sistema em vez de ir ao início', (_name, Page, path) => {
+  ])('depois do %s, volta ao app em vez de ir ao início', (_name, Page, path) => {
     open(<Page />, path + QUERY, signedIn)
 
     expect(leaveFor).toHaveBeenCalledExactlyOnceWith(PENDING)
-    expect(screen.getByRole('status')).toHaveTextContent('Abrindo o sistema…')
+    expect(screen.getByRole('status')).toHaveTextContent('Abrindo o app…')
   })
 
   it.each([

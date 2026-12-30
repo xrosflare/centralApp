@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { envSnippet, suggestedAddresses, toLines } from './integration'
 
 describe('suggestedAddresses', () => {
-  it('monta os três endereços do contrato na raiz do sistema', () => {
+  it('monta os três endereços do contrato na raiz do app', () => {
     expect(suggestedAddresses('http://localhost:8090/painel?x=1')).toEqual({
       redirectUris: ['http://localhost:8090/api/auth/oidc/central/callback'],
       postLogoutRedirectUris: ['http://localhost:8090/saiu'],

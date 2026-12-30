@@ -157,6 +157,10 @@
 }
 
 @media (max-width: 36rem) {
+  .header {
+    column-gap: 0.75rem;
+  }
+
   .identity {
     display: none;
   }

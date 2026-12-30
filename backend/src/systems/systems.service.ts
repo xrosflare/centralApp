@@ -52,7 +52,7 @@ function releasedFor(user: User): FindOptionsWhere<System> {
 }
 
 function notIntegrated(): ConflictException {
-  return new ConflictException('Este sistema não usa o login único');
+  return new ConflictException('Este app não usa o login único');
 }
 
 @Injectable()
@@ -88,7 +88,7 @@ export class SystemsService {
 
   async findOne(id: string): Promise<AdminSystemResponse> {
     const system = await this.systems.findOneBy({ id });
-    if (!system) throw new NotFoundException('Sistema não encontrado');
+    if (!system) throw new NotFoundException('App não encontrado');
     return toAdminSystemResponse(system);
   }
 
@@ -118,7 +118,7 @@ export class SystemsService {
       } catch (error) {
         throw this.mapWriteError(error);
       }
-      if (!affected) throw new NotFoundException('Sistema não encontrado');
+      if (!affected) throw new NotFoundException('App não encontrado');
       // Desativar o sistema encerra as sessões abertas nele.
       await this.access.changed();
     }
@@ -128,7 +128,7 @@ export class SystemsService {
   async remove(id: string): Promise<void> {
     await this.closeSessions(await this.findOne(id));
     const { affected } = await this.systems.delete({ id });
-    if (!affected) throw new NotFoundException('Sistema não encontrado');
+    if (!affected) throw new NotFoundException('App não encontrado');
   }
 
   // ---------------------------------------------------------------------------
@@ -180,7 +180,7 @@ export class SystemsService {
         );
         if (!affected) {
           throw new ConflictException(
-            'O login único deste sistema acabou de ser ligado. Recarregue a página.',
+            'O login único deste app acabou de ser ligado. Recarregue a página.',
           );
         }
         return this.withCredentials(id, clientId, clientSecret);
@@ -243,7 +243,7 @@ export class SystemsService {
 
   private mapWriteError(error: unknown): unknown {
     if (isPgError(error, PG_UNIQUE_VIOLATION)) {
-      return new ConflictException('Já existe um sistema com esse nome');
+      return new ConflictException('Já existe um app com esse nome');
     }
     return error;
   }

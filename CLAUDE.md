@@ -1,7 +1,7 @@
 # Central App: instruções para o Claude
 
 Portal que reúne os demais projetos do autor: o usuário faz login uma vez e vê
-os sistemas que pode acessar. Responda e escreva textos de interface em
+os apps que pode acessar. Responda e escreva textos de interface em
 **português do Brasil**.
 
 ## Estrutura
@@ -88,6 +88,15 @@ resolver um item, tire-o da lista no mesmo PR.
   encerrada, a linha de atividade do cabeçalho); **vermelho** (`--danger`,
   `--danger-on-chrome`) é erro. Sobre a superfície clara, aros e sublinhados
   verdes usam `--ok-mark`, porque o neon some no fundo claro.
+- O nome na tela, "Central dos Seus Apps", vem de `src/lib/appName.ts`; o `index.html` o
+  repete. Nas frases, use a forma curta: "a Central".
+- Na tela, nas mensagens da API e na documentação, diga **app**, nunca "sistema". No código
+  continua `System` (`/api/systems`, tabela `systems`), e a administração fica em
+  `/admin/apps` (`/admin/sistemas` só redireciona).
+- O fundo da tela de entrada é a colagem de `components/Collage.tsx`, com fotos fixas: quem
+  ainda não entrou não pode descobrir por ela quais apps estão cadastrados. App novo e de
+  verdade ganha uma foto ali, só de uso livre, com a origem no README. Atrás do nome e da
+  frase ficam as fotos de textura; as que têm assunto, no meio.
 - Há modo escuro (`:root[data-theme='dark']` redefine os tokens). Nada de cor
   fixa em CSS de componente: use as variáveis. Cabeçalho e lado da marca usam
   `--chrome`/`--on-chrome`, escuros nos dois temas. O tema fica em
@@ -173,13 +182,28 @@ aplicação os usa, e eles não mudam:
 
 | Recurso | Reservado para a Central |
 | --- | --- |
-| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`) |
+| Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`), 8443 (https na rede local) |
 | Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
 | Banco | `central_app`, usuário `central` |
 
 Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
 os nomes pela regra do [INTEGRACAO.md](INTEGRACAO.md#portas-e-nomes-de-cada-aplicação)
 e registre a aplicação na tabela de lá, no mesmo dia.
+
+## Rede local (`LAN_HOST`)
+
+- Com `LAN_HOST` no `.env` da raiz, o nginx atende também em `https://<LAN_HOST>:8443`,
+  para abrir a Central em outro aparelho. Passo a passo no README, "Abrir em outro
+  aparelho"; login único pela rede no [INTEGRACAO.md](INTEGRACAO.md#pela-rede-local).
+- `frontend/lan-https.sh` cria o certificado quando o container sobe. O arquivo é igual na
+  Central, no Hábitos e no Minha Coleção: mudou aqui, mude nos três.
+- O certificado raiz vale só para `localhost` e redes domésticas (`nameConstraints`), e a
+  chave dele nunca chega ao backend, que recebe apenas a pasta `public`.
+- Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
+- O aviso de saída (`localFetch`) alcança o próprio `LAN_HOST`, e só ele: os outros
+  endereços internos continuam recusados.
+- Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
+  recusa um site que aponte o próprio nome para este computador.
 
 ## Variáveis de ambiente
 

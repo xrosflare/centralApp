@@ -22,7 +22,7 @@ export interface System {
   updatedAt: string
 }
 
-/** Endereços que um sistema com login único informa à Central. */
+/** Endereços que um app com login único informa à Central. */
 export interface IntegrationInput {
   redirectUris: string[]
   postLogoutRedirectUris: string[]
@@ -33,12 +33,12 @@ export interface Integration extends IntegrationInput {
   clientId: string
 }
 
-/** Sistema como a administração vê: com o login único, se estiver ligado. */
+/** App como a administração vê: com o login único, se estiver ligado. */
 export interface AdminSystem extends System {
   integration: Integration | null
 }
 
-/** O que o sistema põe no próprio `.env`. A API só manda uma vez. */
+/** O que o app põe no próprio `.env`. A API só manda uma vez. */
 export interface SystemCredentials {
   issuer: string
   clientId: string
@@ -51,7 +51,7 @@ export interface IntegrationResult {
   credentials: SystemCredentials | null
 }
 
-/** Usuário como a administração vê: com os sistemas liberados. */
+/** Usuário como a administração vê: com os apps liberados. */
 export interface AdminUser extends User {
   systems: { id: string; name: string }[]
 }
