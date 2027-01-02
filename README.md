@@ -10,7 +10,7 @@ Seus Apps**.
 | ----------- | ---------------------------------------------------------------- |
 | `backend/`  | API em NestJS 12 + TypeORM + PostgreSQL (com `Dockerfile`)       |
 | `frontend/` | React 19 + Vite + React Router, servido por nginx no Docker      |
-| `database/` | Imagem do PostgreSQL (`Dockerfile` e scripts de inicialização)   |
+| `database/` | Imagem do PostgreSQL e a cópia diária do banco (`backup/`)       |
 | raiz        | `docker-compose.yml`, `.env.example` e scripts dos dois projetos |
 
 ## Como rodar
@@ -72,7 +72,7 @@ Acesse http://localhost:8080. O nginx do frontend serve o site e encaminha
 `/api` e o login único (`/oidc` e `/.well-known/openid-configuration`) para o
 container da API; o banco fica num volume (`pgdata`), então os
 dados sobrevivem a `docker compose down`. Para apagar tudo, inclusive os dados:
-`docker compose down -v`.
+`docker compose down -v`. Há uma [cópia por dia](#cópia-de-segurança) fora do volume.
 
 ### Opção 2: desenvolvimento local (Node.js 22+ e Docker)
 
@@ -265,6 +265,40 @@ npm run migration:generate -- src/database/migrations/NomeDaMudanca
 A API aplica as migrations pendentes ao iniciar. Também existem
 `npm run migration:run` e `npm run migration:revert`.
 
+### Cópia de segurança
+
+Com o app no Docker, o serviço `backup` faz uma cópia do banco por dia, na pasta
+`BACKUP_DIR` do `.env` (padrão `~/Backups/central`). De preferência, **em outro disco**.
+
+- **Quando:** no primeiro minuto do dia ou, com o computador desligado, assim que o Docker
+  voltar. Cada cópia só vale depois de abrir num PostgreSQL descartável.
+- **Quantas ficam:** as últimas 14 (`BACKUP_KEEP`) e a primeira de cada mês, para sempre.
+- **O que tem:** tudo, menos as sessões, os códigos de login e a chave que assina os logins.
+  O arquivo não é cifrado, e tem os dados de todos os usuários e o hash das senhas.
+- **Os outros apps dependem dela:** os dados de cada pessoa estão ligados ao id dela aqui.
+  Uma conta criada de novo tem outro id, e não encontra os hábitos nem os filmes de antes.
+- **Está em dia?** `docker ps` mostra `central-app-backup` como `healthy`. Se aparecer
+  `unhealthy`, não há cópia de hoje nem de ontem: veja o motivo em
+  `docker compose logs backup`.
+
+```bash
+npm run db:backup        # faz uma cópia agora, que nunca é apagada sozinha
+npm run db:backups       # mostra as cópias
+```
+
+Para restaurar, com o nome como aparece na lista:
+
+```bash
+docker compose stop backend
+docker compose exec backup backup.sh restore central-2027-01-01.dump
+docker compose start backend
+```
+
+O banco volta a ser o da cópia, a Central cria outra chave, e todos entram de novo, aqui e
+nos outros apps. O que havia nele antes vira outra cópia, `...-antes-de-restaurar.dump`, para
+desfazer do mesmo jeito. Se o volume foi apagado, rode `docker compose up -d` primeiro. Se o
+computador quebrou, instale a Central em outro e ponha o arquivo na pasta `BACKUP_DIR` dele.
+
 ## Testes
 
 ```bash
@@ -272,6 +306,7 @@ npm test               # unitários do backend e do frontend
 npm run test:backend   # só o backend
 npm run test:frontend  # só o frontend
 npm run test:e2e       # fluxo de login de ponta a ponta (precisa do banco rodando)
+npm run test:backup    # cópia e restauração, num banco descartável (Docker; no Windows, pelo Git Bash)
 npm run lint
 ```
 

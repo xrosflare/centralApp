@@ -11,6 +11,7 @@ os apps que pode acessar. Responda e escreva textos de interface em
   Nest ficam em `backend/.claude/skills`.
 - `frontend/`: React 19, Vite e React Router, com CSS Modules.
 - `database/`: imagem do PostgreSQL (Dockerfile e scripts de inicialização).
+  `database/backup/`: a cópia diária do banco.
 - Raiz: `docker-compose.yml` (db, backend, frontend), `.env.example` e scripts
   no `package.json`.
 - `.github/workflows/ci.yml`: CI no GitHub Actions (lint, testes, e2e, build e
@@ -183,7 +184,7 @@ aplicação os usa, e eles não mudam:
 | Recurso | Reservado para a Central |
 | --- | --- |
 | Portas | 8080 (site), 3000 (API), 5432 (PostgreSQL), 5173 (Vite, com `strictPort`), 8443 (https na rede local) |
-| Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
+| Docker | projeto `centralapp` (fixo no `docker-compose.yml`); containers `central-app-db`, `central-app-backup`, `central-app-backend` e `central-app-frontend`; volume `centralapp_pgdata` |
 | Banco | `central_app`, usuário `central` |
 
 Ao ajudar a criar outra aplicação, escolha a próxima faixa livre de portas e
@@ -204,6 +205,21 @@ e registre a aplicação na tabela de lá, no mesmo dia.
   endereços internos continuam recusados.
 - Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
   recusa um site que aponte o próprio nome para este computador.
+
+## Cópia de segurança (`database/backup/`)
+
+- O banco em uso tem dados de verdade. Nunca rode `docker compose down -v` nele, e teste
+  numa cópia separada (`docker compose -p`, com outras portas, outros nomes de container e
+  outro `BACKUP_DIR`).
+- O serviço `backup` faz uma cópia por dia em `BACKUP_DIR` e só dá o nome definitivo depois
+  de abri-la num PostgreSQL descartável.
+- A pasta é igual na Central, no Hábitos e no Minha Coleção: mudou aqui, mude nos três. O que
+  é de um app só vem das variáveis do Compose.
+- Só apaga cópia com o nome exato de uma diária, e nunca a primeira do mês.
+- Tabela nova com token ou segredo entra em `BACKUP_SKIP_DATA`.
+- Os outros apps ligam os dados ao id do usuário daqui (`sub`): perder a tabela `users` deixa
+  os dados deles sem dono.
+- Subiu a versão do PostgreSQL? Mude os dois `Dockerfile` juntos.
 
 ## Variáveis de ambiente
 

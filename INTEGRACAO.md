@@ -214,9 +214,10 @@ própria rede. Só as portas publicadas no computador precisam ser únicas.
 | O quê | Central (reservado) | Outra aplicação |
 | --- | --- | --- |
 | Projeto do Docker Compose (`name:` no `docker-compose.yml`) | `centralapp` | `<app>` |
-| Containers | `central-app-db`, `central-app-backend`, `central-app-frontend` | `<app>-db`, `<app>-backend`, `<app>-frontend` |
-| Imagens | `centralapp-db`, `centralapp-backend`, `centralapp-frontend` | `<app>-db`, `<app>-backend`, `<app>-frontend` |
+| Containers | `central-app-db`, `central-app-backup`, `central-app-backend`, `central-app-frontend` | `<app>-db`, `<app>-backup`, `<app>-backend`, `<app>-frontend` |
+| Imagens | `centralapp-db`, `centralapp-backup`, `centralapp-backend`, `centralapp-frontend` | `<app>-db`, `<app>-backup`, `<app>-backend`, `<app>-frontend` |
 | Volume do banco | `centralapp_pgdata` | `<app>_pgdata` |
+| Cópias de segurança (`BACKUP_NAME` e pasta) | `central` | `<app>` |
 | Rede do Docker | `centralapp_default` | `<app>_default` |
 | Banco e usuário do PostgreSQL | `central_app` / `central` | `<app>` / `<app>` |
 | Chaves no `localStorage` | `central.theme` (o `central.token` do login antigo é apagado ao abrir) | prefixo `<app>.` |
@@ -281,6 +282,23 @@ cadastrados precisam ser os do IP, e todos passam a usá-los, inclusive neste co
    um; o "Aviso de saída", não.
 
 Se o IP mudar, os três passos se repetem: reserve-o no roteador.
+
+### Cópia de segurança
+
+Toda aplicação do autor copia os próprios dados uma vez por dia, para fora do volume. O que
+cada uma precisa ter:
+
+- **`database/backup/`**, copiada daqui sem mudanças. É igual em todas: o que é de um app só
+  vem das variáveis.
+- **O serviço `backup`** no `docker-compose.yml`, com o `BACKUP_NAME` do app e, em
+  `BACKUP_SKIP_DATA`, as tabelas de sessão e de token, que vão vazias.
+- **`BACKUP_FILES_SQL`** e a pasta montada em `/files`, só se o app guarda arquivos fora do
+  banco. A consulta devolve os nomes deles, e um arquivo nunca muda depois de gravado. Exemplo
+  no Minha Coleção.
+- **`BACKUP_DIR`** no `.env` da raiz, uma pasta por app, de preferência em outro disco.
+
+A cópia da Central vale por todas: os dados das aplicações estão ligados ao `sub`, o id do
+usuário aqui. Sem ela, uma conta criada de novo teria outro `sub` e não veria os dados antigos.
 
 ## Como a Central faz a parte dela
 

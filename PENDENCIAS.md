@@ -36,10 +36,6 @@ Nada por enquanto.
   Dependabot para o npm do `backend/` e do `frontend/`, os Dockerfiles e as
   GitHub Actions. Cada atualização vira um PR que o CI já testa.
   *Origem:* criação do CI (2026-12-25).
-- [ ] **Backup do banco** (infra). Rodando de verdade na máquina do autor, o
-  volume `pgdata` é a única cópia dos dados. Falta uma rotina de `pg_dump`
-  periódica, com um teste de restauração documentado no README.
-  *Origem:* conversa sobre rodar na própria máquina (2026-12-25).
 
 ## Baixa
 

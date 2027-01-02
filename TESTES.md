@@ -56,6 +56,7 @@ Teste o que a pessoa usuária ou quem chama a API percebe, não detalhes interno
 | Rota nova ou permissão | e2e em `test/`: 401 sem sessão, 403 para usuário comum em rota de admin, 400 com corpo inválido, sucesso para quem pode. |
 | Variável de ambiente | `config/env.spec.ts`: valor padrão, valor inválido e as travas de produção. |
 | Migration | rode o e2e: o `test/global-setup.ts` aplica as migrations antes. |
+| `database/backup/` | `test.sh`, com bancos só dele: o que a cópia leva, quais são apagadas, a restauração e o que ela recusa. |
 
 ### Frontend
 
@@ -109,6 +110,7 @@ npm test          # unitários do backend e do frontend
 npm run db:up     # se o banco não estiver rodando
 npm run test:e2e  # e2e do backend
 npm run build     # backend e frontend (o tsc confere também os tipos dos testes)
+npm run test:backup   # se mexeu em database/backup (no Windows, pelo Git Bash)
 ```
 
 No resumo, diga quais testes criou, o resultado de cada comando e as lições
@@ -126,7 +128,7 @@ máquinas do GitHub, sem servidor nem segredos:
 | Backend (lint, unitários, build) | `npm run lint`, `npm test` e `npm run build` no `backend/` |
 | Frontend (lint, testes, build) | o mesmo no `frontend/` |
 | Backend e2e (cadastro aberto / fechado) | `npm run test:e2e` contra o PostgreSQL do `database/`, uma vez com `SIGNUP_ENABLED=true` e outra com `false` |
-| Docker (imagens e teste de fumaça) | `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão e a proteção contra CSRF (POST do próprio site 204, de outra origem 403); depois, com `LAN_HOST`, o https no IP da máquina: certificado, redirecionamento e só o site à vista |
+| Docker (imagens e teste de fumaça) | `npm run test:backup`, `docker compose build`, sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão e a proteção contra CSRF (POST do próprio site 204, de outra origem 403); depois, com `LAN_HOST`, o https no IP da máquina: certificado, redirecionamento e só o site à vista; por fim, a cópia do dia e a restauração do banco |
 
 - Um PR só está pronto com todos os jobs verdes. Se o CI falhar, corrija na
   mesma branch e registre a lição em `aprendizado/`.
