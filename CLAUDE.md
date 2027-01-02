@@ -165,7 +165,10 @@ acaba. O contrato, e onde fica cada parte, está em
   cada aplicação integrada precisa ter".
 - Sistemas do tipo link só abrem a URL e não têm `client_id`.
 - O protocolo é da biblioteca `oidc-provider`: configure-a em
-  `src/oidc/oidc-provider.service.ts`, nunca escreva um endpoint à mão.
+  `src/oidc/oidc-provider.service.ts`, nunca escreva um endpoint dele à mão.
+- `POST /api/oidc/accounts/missing` é nosso, fora do protocolo: diz a um app integrado
+  (`ClientGuard`) quais contas foram excluídas. Com essa resposta, ele apaga dados: conta
+  desativada ou sem acesso nunca pode entrar nela.
 - Tudo o que o provedor guarda (`oidc.store.ts`) está preso à sessão da Central
   e só vale enquanto ela valer. O id vai para o banco como hash.
 - Mudou quem pode entrar (saída, usuário, liberação, sistema)? Chame

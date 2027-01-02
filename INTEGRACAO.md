@@ -73,6 +73,29 @@ Dois mecanismos, os dois obrigatórios:
    Central recusar, a sessão acaba. Assim, nenhuma sessão de aplicação
    sobrevive mais de 5 minutos à sessão da Central.
 
+### Quando a conta é excluída
+
+O aviso de saída diz que a sessão acabou, nunca que a conta deixou de existir. Quem precisa
+saber, para dar um fim aos dados da pessoa, pergunta:
+
+```http
+POST <CENTRAL_ISSUER>/api/oidc/accounts/missing
+Authorization: Basic <client_id:client_secret, como no /oidc/token>
+Content-Type: application/json
+
+{ "subs": ["<sub>", "<sub>"] }
+```
+
+A resposta é `200` com `{ "missing": ["<sub>"] }`: dos ids enviados, os que não têm mais conta.
+São de 1 a 1000 por vez.
+
+- Conta **desativada** ou **sem acesso ao app** continua existindo, e não aparece na lista.
+- Só vale uma resposta `200` inteira. Com a Central fora do ar, `401` (segredo errado ou app
+  inativo nela), `404` (Central antiga) ou qualquer outra coisa, a aplicação não conclui nada e pergunta de novo depois.
+- O que fazer com os dados é decisão da aplicação. O Hábitos os guarda por 12 meses, contados
+  da primeira vez em que a conta faltou, e só então os apaga, confirmando na mesma hora que
+  ela continua faltando.
+
 ### Sair
 
 - **Numa aplicação:** o botão "Sair" chama o backend da aplicação, que apaga a
@@ -150,6 +173,9 @@ Documentadas no `.env.example` da aplicação, seguindo o modelo da Central:
   recusar, a sessão acaba.
 - **`POST /api/auth/logout`**: apaga a sessão e devolve a URL de saída da
   Central.
+- **Dados de quem foi excluído:** decida por quanto tempo guardar e pergunte à Central quem
+  não existe mais ([Quando a conta é excluída](#quando-a-conta-é-excluída)). Nunca apague por
+  falta de uso nem por um aviso de saída.
 - **Papéis internos são da aplicação:** o que o usuário pode fazer dentro dela
   é decisão dela. Quem pode entrar é decisão da Central.
 
@@ -309,6 +335,7 @@ usuário aqui. Sem ela, uma conta criada de novo teria outro `sub` e não veria 
 | Tokens e códigos no banco, presos à sessão da Central: sessão encerrada, tudo o que saiu dela deixa de valer | `backend/src/oidc/oidc.store.ts`, `central-sessions.service.ts` |
 | Chaves ES256: criadas sozinhas, cifradas no banco com `OIDC_SECRET`, trocadas a cada 90 dias | `backend/src/oidc/signing-keys.service.ts` |
 | Aviso de saída, na hora e numa varredura por minuto (sessão que venceu sozinha) | `backend/src/oidc/logout-notices.service.ts` |
+| Quais contas foram excluídas, para o app que pergunta com o próprio segredo | `backend/src/oidc/accounts.controller.ts`, `client.guard.ts` |
 | Quem avisa que algo mudou: saída, usuário desativado ou excluído, acesso tirado, app inativado | `backend/src/access/access-changes.ts` |
 | Cadastro do login único; o segredo fica só como hash | `backend/src/systems/`, `frontend/src/pages/admin/IntegrationDialog.tsx` |
 

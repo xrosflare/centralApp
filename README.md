@@ -193,6 +193,7 @@ em [`backend/requests.http`](backend/requests.http).
 | POST   | `/systems/:id/integration/secret` | admin | Gera um segredo novo; o anterior deixa de valer |
 | DELETE | `/systems/:id/integration` | admin | Desliga o login único                         |
 | GET    | `/oidc/interaction/:uid` | público | Passagem do login único: segue o login, ou leva à tela de login ou à de sem acesso |
+| POST   | `/oidc/accounts/missing` | app integrado | Dos `subs` enviados, os que não têm mais conta; exige o `client_id` e o segredo do app |
 | GET    | `/users`             | admin      | Lista usuários com seus apps              |
 | GET    | `/users/:id`         | admin      | Um usuário                                    |
 | POST   | `/users`             | admin      | Cria usuário (`username` e `systemIds` opcionais) |
