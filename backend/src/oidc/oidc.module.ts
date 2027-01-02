@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SystemsModule } from '../systems/systems.module.js';
 import { UsersModule } from '../users/users.module.js';
+import { AccountsController } from './accounts.controller.js';
 import { CentralSessions } from './central-sessions.service.js';
 import { LogoutNotices } from './logout-notices.service.js';
 import { OidcController } from './oidc.controller.js';
@@ -18,7 +19,7 @@ import { SigningKeysService } from './signing-keys.service.js';
     SystemsModule,
     UsersModule,
   ],
-  controllers: [OidcController],
+  controllers: [OidcController, AccountsController],
   providers: [
     CentralSessions,
     LogoutNotices,

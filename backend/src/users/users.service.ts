@@ -73,6 +73,16 @@ export class UsersService {
     await this.users.update({ id }, { passwordHash });
   }
 
+  /** Dos ids recebidos, os que não têm mais conta. Uma conta desativada ainda existe. */
+  async findMissing(ids: string[]): Promise<string[]> {
+    const found = await this.users.find({
+      select: { id: true },
+      where: { id: In(ids) },
+    });
+    const existing = new Set(found.map(({ id }) => id));
+    return unique(ids).filter((id) => !existing.has(id));
+  }
+
   count(): Promise<number> {
     return this.users.count();
   }

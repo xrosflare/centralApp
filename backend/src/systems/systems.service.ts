@@ -10,7 +10,7 @@ import type { AdapterPayload } from 'oidc-provider';
 import type { FindOptionsWhere } from 'typeorm';
 import { IsNull, Not, Repository } from 'typeorm';
 import { AccessChanges } from '../access/access-changes.js';
-import { randomSecret, sha256 } from '../common/secrets.js';
+import { matchesSha256, randomSecret, sha256 } from '../common/secrets.js';
 import type { Env } from '../config/env.js';
 import {
   isPgError,
@@ -153,6 +153,16 @@ export class SystemsService {
       backchannel_logout_uri: system.backchannelLogoutUri ?? undefined,
       backchannel_logout_session_required: true,
     };
+  }
+
+  /** Se estas são as credenciais de um app integrado e ativo. */
+  async isClient(clientId: string, secret: string): Promise<boolean> {
+    const client = await this.findClient(clientId);
+    return (
+      !!client &&
+      matchesSha256(secret, client.client_secret as string) &&
+      this.systems.existsBy({ clientId, isActive: true })
+    );
   }
 
   /** Liga o login único, ou muda os endereços de quem já o usa. */

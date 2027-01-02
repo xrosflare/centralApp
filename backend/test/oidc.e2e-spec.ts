@@ -805,6 +805,66 @@ describe('Login único (e2e)', () => {
     });
   });
 
+  describe('contas excluídas', () => {
+    const missing = (body: object, target: Partial<FakeApp> = agenda) =>
+      http()
+        .post('/api/oidc/accounts/missing')
+        .auth(target.clientId ?? '', target.secret ?? '')
+        .send(body);
+
+    it('diz ao app quais das contas que ele guarda foram excluídas', async () => {
+      const brunoId = await createUser('Bruno');
+      await app.get(UsersService).remove(brunoId, adminId);
+
+      await missing({ subs: [anaId, brunoId, brunoId, adminId] }).expect(200, {
+        missing: [brunoId],
+      });
+    });
+
+    it('conta desativada, sem acesso ou escrita em maiúsculas não é conta excluída', async () => {
+      await app.get(UsersService).update(anaId, { isActive: false }, adminId);
+      await app.get(UsersService).setSystems(anaId, []);
+
+      await missing({ subs: [anaId.toUpperCase()] }).expect(200, {
+        missing: [],
+      });
+    });
+
+    it('só responde a um app integrado, com o segredo dele', async () => {
+      const subs = [anaId];
+      await http()
+        .post('/api/oidc/accounts/missing')
+        .send({ subs })
+        .expect(401);
+      await missing({ subs }, { ...agenda, secret: notas.secret }).expect(401);
+      await missing({ subs }, { clientId: 'outro', secret: 'x' }).expect(401);
+    });
+
+    it('app inativo na Central não tem resposta', async () => {
+      const systems = app.get(SystemsService);
+      await systems.update(agenda.id, { isActive: false });
+      try {
+        await missing({ subs: [anaId] }).expect(401);
+      } finally {
+        await systems.update(agenda.id, { isActive: true });
+      }
+    });
+
+    it('a sessão de uma pessoa, mesmo administradora, não serve', async () => {
+      const { cookie } = await app.get(SessionService).create(adminId);
+      await http()
+        .post('/api/oidc/accounts/missing')
+        .set('Cookie', cookie.split(';')[0])
+        .send({ subs: [anaId] })
+        .expect(401);
+    });
+
+    it('recusa uma lista inválida', async () => {
+      await missing({ subs: ['ana'] }).expect(400);
+      await missing({}).expect(400);
+    });
+  });
+
   it('nenhuma credencial fica legível no banco', async () => {
     const browser = await new Browser().signIn(anaId);
     const tokens = await enter(browser, agenda);

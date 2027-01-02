@@ -101,6 +101,17 @@ Content-Type: application/json
 DELETE {{api}}/users/00000000-0000-4000-8000-000000000000
 Cookie: {{session}}
 
+### ---------- App integrado ----------
+
+### Contas excluídas: o app pergunta com as credenciais dele (troque as duas e o id)
+POST {{api}}/oidc/accounts/missing
+Authorization: Basic client_id client_secret
+Content-Type: application/json
+
+{
+  "subs": ["00000000-0000-4000-8000-000000000000"]
+}
+
 ### ---------- Sair ----------
 
 ### Encerra a sessão: depois disso, as requisições acima dão 401
