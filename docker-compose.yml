@@ -3,6 +3,7 @@
 #   Tudo:              docker compose up -d --build   -> http://localhost:8080
 #   Em outro aparelho: LAN_HOST no .env               -> https://<LAN_HOST>:8443
 #   Só o banco (dev):  docker compose up -d db
+#   Cópia do banco:    sozinha, uma por dia (serviço backup) -> pasta BACKUP_DIR
 #
 # As variáveis vêm do arquivo .env na raiz (copie de .env.example).
 #
@@ -28,6 +29,32 @@ services:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+
+  # Uma cópia do banco por dia, conferida, fora do volume (database/backup/backup.sh).
+  backup:
+    build: ./database/backup
+    container_name: central-app-backup
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${DB_USER:-central}
+      PGPASSWORD: ${DB_PASSWORD:-central}
+      PGDATABASE: ${DB_NAME:-central_app}
+      BACKUP_NAME: central
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      # Sessões, códigos de login e a chave que assina os logins vão vazios. Depois de
+      # restaurar, a Central cria outra chave, e as pessoas entram de novo.
+      BACKUP_SKIP_DATA: sessions oidc_payloads oidc_signing_keys
+      # O dia da cópia vira à meia-noite daqui, não na de Londres.
+      TZ: ${BACKUP_TZ:-America/Sao_Paulo}
+    volumes:
+      - ${BACKUP_DIR:-~/Backups/central}:/backups
+    tmpfs:
+      # A imagem do PostgreSQL pede um volume aqui, que ficaria vazio e para trás.
+      - /var/lib/postgresql/data
 
   backend:
     build: ./backend
